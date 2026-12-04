@@ -108,16 +108,16 @@ void test("archive dates and counts localize while category folder names remain 
 });
 
 void test("article dates and search use the locale while authored English prose stays intact", async () => {
-    await page.goto(new URL("posts/build/statistical-figures/", base).href, {
+    await page.goto(new URL("posts/build/figure-data-inputs/", base).href, {
         waitUntil: "networkidle",
     });
     assert.equal((await page.locator(".post-meta-date").innerText()).trim(), messages.date);
     assert.equal(await page.locator(".post-meta-date").getAttribute("datetime"), "2026-10-21");
     assert.equal(
         (await page.locator(".post-title").innerText()).trim(),
-        "How to read thirty statistical figures",
+        "Reusing figures with different data",
     );
-    assert.ok((await page.locator(".post-body").innerText()).includes("A mean cannot show"));
+    assert.ok((await page.locator(".post-body").innerText()).includes("Import reusable figures"));
     assert.equal(
         (await page.locator(".comments-title").first().textContent())?.trim(),
         translate(locale, "comments.title"),
@@ -130,10 +130,10 @@ void test("article dates and search use the locale while authored English prose 
                 query: string,
             ) => Promise<{ results: { data: () => Promise<{ url: string }> }[] }>;
         };
-        const found = await module.search("Kaplan");
+        const found = await module.search("unreachable");
         return Promise.all(found.results.map(async (result) => (await result.data()).url));
     }, new URL("pagefind/pagefind.js", base).href);
-    assert.ok(results.some((url) => url.includes("/posts/build/statistical-figures/")));
+    assert.ok(results.some((url) => url.includes("/posts/build/figure-data-inputs/")));
 });
 
 void test("localized replay controls retain the same figure geometry throughout playback", async () => {

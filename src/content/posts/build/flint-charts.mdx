@@ -1,0 +1,85 @@
+---
+title: Interactive data charts with Flint
+published: 2026-10-21
+description: Author build-time validated, theme-aware interactive Vega-Lite charts in MDX with Flint.
+tags: [mdx, figures, components]
+---
+
+import {
+    DeploymentLatencyChart,
+    PayloadRegressionChart,
+    ErrorHeatmapChart,
+    ReleaseIntervalsChart,
+    KernelDensityChart,
+    NormalQQChart,
+} from "#src/content/posts/build/_figures/FlintExamples.tsx";
+
+Data and statistical charts use `<FlintChart>` backed by Microsoft's [Flint](https://github.com/microsoft/flint) (`flint-chart`) Vega-Lite compiler. Specs are validated and compiled at Astro build time so malformed encodings, overlays or interactions fail early, while the client lazily loads only the Vega-Lite interactive renderer on pages that contain charts.
+
+Every chart follows the active site theme (`swiss`, `graphite` or `slate`) across live light and dark mode toggles and adapts cleanly to mobile widths.
+
+## Time series with event annotations
+
+Multi-series line charts support horizontal brush zoom, hover crosshair inspection and legend toggling. Double-click, press `Esc` or click **Reset view** to return to the full domain.
+
+<DeploymentLatencyChart />
+
+## Scatter plot and linear regression
+
+Flint's `Regression` chart fits a trend line automatically over the observed scatter points and pairs cleanly with 2D brush zoom and click highlighting.
+
+<PayloadRegressionChart />
+
+## Heatmaps with value labels
+
+Sequential heatmaps adapt to both light and dark surfaces while keeping cell labels legible across the full colour ramp.
+
+<ErrorHeatmapChart />
+
+## Confidence intervals and reference lines
+
+Combine `Gantt Chart` bars with a dashed reference rule and point-estimate overlay to compare interval estimates against a baseline.
+
+<ReleaseIntervalsChart />
+
+## Kernel density estimates
+
+Helper functions in `src/figures/flint/stats.ts` compute exact Gaussian KDE curves, empirical CDF steps, biased autocorrelation, normal Q–Q quantiles and Kaplan–Meier survival curves at build time.
+
+<KernelDensityChart />
+
+## Normal Q–Q diagnostics
+
+Compare ordered sample quantiles against a fitted normal reference line to inspect skewness and heavy tails.
+
+<NormalQQChart />
+
+## Authoring pattern
+
+Keep datasets and Flint specs in a TSX module under `_figures/` beside the post:
+
+```tsx
+import type { ChartAssemblyInput } from "flint-chart/core";
+import FlintChart from "#src/components/FlintChart.tsx";
+
+const spec: ChartAssemblyInput = {
+    data: { values: [{ x: 1, y: 2 }, { x: 2, y: 5 }, { x: 3, y: 4 }] },
+    semantic_types: { x: "Number", y: "Number" },
+    chart_spec: {
+        chartType: "Line Chart",
+        encodings: {
+            x: { field: "x", title: "Step" },
+            y: { field: "y", title: "Value" },
+        },
+    },
+    interaction_spec: {
+        interactions: [{ type: "inspect-index" }, { type: "brush-zoom", options: { axes: "x" } }],
+    },
+};
+
+export function ExampleChart() {
+    return <FlintChart spec={spec} caption="Drag to zoom; double-click to reset." />;
+}
+```
+
+For animated mechanism and algorithm diagrams, see [Adding animated figures](../animated-figures/) and [the scene kit](../scene-kit/).

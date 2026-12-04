@@ -45,6 +45,7 @@ import {
     type Point,
     type Tone,
 } from "#src/figures/kit.ts";
+import { traceFlow } from "#src/figures/models/flow.ts";
 
 interface Node {
     id: string;
@@ -66,6 +67,7 @@ interface Edge {
 }
 
 interface Props {
+    playback: "stream" | "trace";
     nodes: Node[];
     edges: Edge[];
 }
@@ -106,21 +108,35 @@ export default defineFigure<Props>({
             return node;
         };
 
-        return {
-            nodes,
-            edges: arr(p.edges ?? [], "props.edges").map((e, i) => {
-                const path = `props.edges[${String(i)}]`;
-                const o = obj(e, path);
-                return {
-                    from: find(str(o.from, `${path}.from`), `${path}.from`),
-                    to: find(str(o.to, `${path}.to`), `${path}.to`),
-                    rate: maybe(o.rate, `${path}.rate`, num) ?? 1.5,
-                    drop: maybe(o.drop, `${path}.drop`, num) ?? 0,
-                    label: maybe(o.label, `${path}.label`, str),
-                    tone: tone(o.tone, `${path}.tone`, "marker"),
-                };
-            }),
-        };
+        const playback = maybe(p.playback, "props.playback", str) ?? "stream";
+        if (playback !== "stream" && playback !== "trace") {
+            throw new Error("props.playback must be stream or trace");
+        }
+        const edges = arr(p.edges ?? [], "props.edges").map((e, i) => {
+            const path = `props.edges[${String(i)}]`;
+            const o = obj(e, path);
+            return {
+                from: find(str(o.from, `${path}.from`), `${path}.from`),
+                to: find(str(o.to, `${path}.to`), `${path}.to`),
+                rate: maybe(o.rate, `${path}.rate`, num) ?? 1.5,
+                drop: maybe(o.drop, `${path}.drop`, num) ?? 0,
+                label: maybe(o.label, `${path}.label`, str),
+                tone: tone(o.tone, `${path}.tone`, "marker"),
+            };
+        });
+        if (playback === "trace") {
+            traceFlow(edges.length, 0);
+            for (const [i, edge] of edges.entries()) {
+                const previous = edges[i - 1];
+                if (previous && previous.to.id !== edge.from.id) {
+                    throw new Error("props.edges must form one connected, ordered trace");
+                }
+                if (edge.drop !== 0) {
+                    throw new Error("props.edges drop must be zero for trace playback");
+                }
+            }
+        }
+        return { playback, nodes, edges };
     },
 
     draw(frame, props) {
@@ -174,34 +190,49 @@ export default defineFigure<Props>({
         }
         ctx.globalAlpha = 1;
 
-        // Packets: the k-th one on an edge leaves at k / rate seconds.
-        segments.forEach(({ edge, start, end, length }, ei) => {
-            const travel = Math.max(MIN_TRAVEL, length / SPEED);
-            const rand = random(ei * 7919 + 13);
-            const color = toneColor(palette, edge.tone);
-            const count = Math.ceil(time * edge.rate) + 1;
-            for (let k = 0; k < count; k++) {
-                const jitter = rand() * 0.35;
-                const leave = 0.6 + (k + jitter) / edge.rate;
-                const dropped = rand() < edge.drop;
-                const t = (time - leave) / travel;
-                if (t < 0) {
-                    continue;
-                }
+        const trace = props.playback === "trace" ? traceFlow(segments.length, time) : undefined;
+        const traced = trace?.edge === undefined ? undefined : segments[trace.edge];
+        if (traced && trace) {
+            const position = along(traced.start, traced.end, trace.progress);
+            dot(ctx, position.x, position.y, PACKET_R, palette.marker);
+        }
 
-                if (t <= 1) {
-                    const pos = along(start, end, t);
-                    dot(ctx, pos.x, pos.y, PACKET_R, dropped && t > 0.6 ? palette.inkFaint : color);
-                    continue;
-                }
+        // Streams emit independently; a trace carries one token along the whole path.
+        if (props.playback === "stream") {
+            segments.forEach(({ edge, start, end, length }, ei) => {
+                const travel = Math.max(MIN_TRAVEL, length / SPEED);
+                const rand = random(ei * 7919 + 13);
+                const color = toneColor(palette, edge.tone);
+                const count = Math.ceil(time * edge.rate) + 1;
+                for (let k = 0; k < count; k++) {
+                    const jitter = rand() * 0.35;
+                    const leave = 0.6 + (k + jitter) / edge.rate;
+                    const dropped = rand() < edge.drop;
+                    const t = (time - leave) / travel;
+                    if (t < 0) {
+                        continue;
+                    }
 
-                // A dropped packet bursts at the far end instead of arriving.
-                const after = (t - 1) * travel;
-                if (dropped) {
-                    burst(ctx, end.x, end.y, after / 0.8, palette.danger);
+                    if (t <= 1) {
+                        const pos = along(start, end, t);
+                        dot(
+                            ctx,
+                            pos.x,
+                            pos.y,
+                            PACKET_R,
+                            dropped && t > 0.6 ? palette.inkFaint : color,
+                        );
+                        continue;
+                    }
+
+                    // A dropped packet bursts at the far end instead of arriving.
+                    const after = (t - 1) * travel;
+                    if (dropped) {
+                        burst(ctx, end.x, end.y, after / 0.8, palette.danger);
+                    }
                 }
-            }
-        });
+            });
+        }
 
         // Edge labels sit beside their edge rather than on it, pushed out along
         // the normal just far enough that the plate clears the line and the
@@ -241,10 +272,17 @@ export default defineFigure<Props>({
         }
 
         // Nodes last, so packets slide under them.
+        const reached = trace
+            ? trace.reached === 0
+                ? props.edges[0]?.from
+                : props.edges[trace.reached - 1]?.to
+            : undefined;
         for (const n of props.nodes) {
             const c = at(n);
             const w = widthOf(n);
-            const accent = n.tone === "ink" ? palette.rule : toneColor(palette, n.tone);
+            const highlighted = n.id === reached?.id;
+            const nodeColor = n.tone === "ink" ? palette.rule : toneColor(palette, n.tone);
+            const accent = highlighted ? palette.marker : nodeColor;
             box(
                 ctx,
                 c.x - w / 2,
@@ -254,7 +292,7 @@ export default defineFigure<Props>({
                 6,
                 palette.paper,
                 accent,
-                n.tone === "ink" ? 1 : 2,
+                highlighted || n.tone !== "ink" ? 2 : 1,
             );
             text(frame, n.label, c.x, c.y + (n.sub ? -1 : 4.5), {
                 align: "center",

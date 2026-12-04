@@ -1,48 +1,7 @@
 /** Different domains exercise the same reusable diagram components. */
-import {
-    Line,
-    Distribution,
-    Sort,
-    Heatmap,
-    HashRing,
-    GridSearch,
-} from "#src/components/figures/index.tsx";
+import { Sort, HashRing, GridSearch } from "#src/components/figures/index.tsx";
 
 const measurements = [-4, -1, 2, 0, -2, 3];
-
-export function SignedLine() {
-    return (
-        <Line
-            props={{
-                series: [
-                    {
-                        label: "Deviation",
-                        values: measurements,
-                    },
-                ],
-                unit: "Difference from baseline",
-            }}
-            caption="Negative and positive values share one axis."
-        />
-    );
-}
-
-export function SignedDistribution() {
-    return (
-        <Distribution
-            props={{
-                groups: [
-                    {
-                        label: "Deviation",
-                        samples: measurements,
-                    },
-                ],
-                markers: [50],
-            }}
-            caption="The distribution axis automatically includes negative observations."
-        />
-    );
-}
 
 export function SignedSort() {
     return (
@@ -64,23 +23,6 @@ export function ConstantSort() {
                 values: [0, 0, 0, 0],
             }}
             caption="All-zero input still preserves the comparison trace and final state."
-        />
-    );
-}
-
-export function ConstantHeatmap() {
-    return (
-        <Heatmap
-            props={{
-                rows: ["Control", "Treatment"],
-                cols: ["1", "2", "3"],
-                values: [
-                    [-2, -2, -2],
-                    [-2, -2, -2],
-                ],
-                highlight: 0,
-            }}
-            caption="A constant matrix remains valid; its automatic colour range surrounds the shared value."
         />
     );
 }

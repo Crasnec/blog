@@ -89,4 +89,14 @@ export async function mountEnhancements() {
         }
         await mountFigures();
     }
+    if (current !== generation) {
+        return;
+    }
+    if (document.querySelector(".figure[data-flint]")) {
+        const { mountFlintCharts } = await import("#src/figures/flint/runtime.ts");
+        if (current !== generation) {
+            return;
+        }
+        await mountFlintCharts();
+    }
 }

@@ -5,27 +5,21 @@ description: Reuse typed TSX figures with signed values, zeros, constant matrice
 tags: [figures, mdx, components]
 ---
 
-import { SignedLine, SignedDistribution, SignedSort, ConstantSort, ConstantHeatmap, NamedKeys, UnreachableMaze } from "#src/content/posts/build/_figures/DataInputExamples.tsx";
+import { SignedSort, ConstantSort, NamedKeys, UnreachableMaze } from "#src/content/posts/build/_figures/DataInputExamples.tsx";
 
-Import reusable figures from `src/components/figures` and supply their data through `props`. Post-specific TSX components provide samples and captions. These examples use the same computational models and renderers as the original demonstrations.
+Import reusable figures from `src/components/figures` and supply their data through `props`. Post-specific TSX components provide workloads and captions. These examples use the same computational models and renderers as the original demonstrations.
 
 ## Negative and positive values
 
-Signed data needs an axis that represents its full range, including a visible zero baseline. The line and distribution below share measurements on both sides of zero. Neither requires shifting the observations into a positive range before drawing.
-
-<SignedLine />
-
-<SignedDistribution />
+Signed data can be sorted directly without shifting values into a positive range before drawing.
 
 <SignedSort />
 
 ## Constant data
 
-Equal observations still form a valid sample. An automatic axis must give them a nonzero display range instead of dividing by a zero span. A uniform colour field in the matrix means equal values, while the sorting trace still records comparisons of tied elements.
+Equal observations still form a valid workload. The sorting trace still records comparisons of tied elements.
 
 <ConstantSort />
-
-<ConstantHeatmap />
 
 ## Real key names
 
@@ -39,17 +33,17 @@ Search can finish without finding a route. Once every reachable cell has been ex
 
 <UnreachableMaze />
 
-To reuse a figure, replace its data at the TSX boundary. For example, a signed line needs no special renderer:
+To reuse a figure, replace its data at the TSX boundary. For example, a signed sort needs no special renderer:
 
 ```tsx
-import { Line } from "#src/components/figures/index.tsx";
+import { Sort } from "#src/components/figures/index.tsx";
 
 export default function Deviations() {
-  return <Line props={{
-    series: [{ label: "Deviation", values: [-3, 0, 2, -1, 4] }],
-    unit: "Difference from baseline",
-  }} caption="Measurements cross the baseline in both directions." />;
+  return <Sort props={{
+    algorithm: "merge",
+    values: [-3, 0, 2, -1, 4],
+  }} caption="Negative and positive values sort on one scale." />;
 }
 ```
 
-See [Adding animated figures](../animated-figures/) for the MDX import workflow and [the statistical guide](../statistical-figures/) for additional views of numerical observations.
+See [Adding animated figures](../animated-figures/) for the MDX import workflow and [interactive Flint charts](../flint-charts/) for data and statistical plots.

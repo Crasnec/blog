@@ -211,20 +211,36 @@ try {
                 );
             }
 
-            const figures = await page.$$(".figure[data-figure], .figure[data-static-figure]");
+            const figures = await page.$$(
+                ".figure[data-figure], .figure[data-static-figure], .figure[data-flint]",
+            );
             if (figures.length === 0) {
                 throw new Error(
                     `No <Figure> on ${url.pathname}. Page says:\n  ${await whatWentWrong(page)}`,
                 );
             }
             const animatedCount = await page.locator(".figure[data-figure]").count();
-            await page
-                .waitForFunction(
-                    (n) => document.querySelectorAll(".figure[data-figure].is-ready").length === n,
-                    animatedCount,
-                    { timeout: 10_000 },
-                )
-                .catch(() => undefined);
+            const flintCount = await page.locator(".figure[data-flint]").count();
+            if (animatedCount > 0) {
+                await page
+                    .waitForFunction(
+                        (n) =>
+                            document.querySelectorAll(".figure[data-figure].is-ready").length === n,
+                        animatedCount,
+                        { timeout: 10_000 },
+                    )
+                    .catch(() => undefined);
+            }
+            if (flintCount > 0) {
+                await page
+                    .waitForFunction(
+                        (n) =>
+                            document.querySelectorAll(".figure[data-flint].is-ready").length === n,
+                        flintCount,
+                        { timeout: 30_000 },
+                    )
+                    .catch(() => undefined);
+            }
             await page.evaluate(() => document.fonts.ready);
 
             // The dev toolbar and back-to-top button float over the page.
@@ -236,10 +252,12 @@ try {
             });
 
             for (const [i, figure] of figures.entries()) {
-                const kind =
+                const rawKind =
                     (await figure.getAttribute("data-figure")) ??
                     (await figure.getAttribute("data-static-figure")) ??
+                    (await figure.getAttribute("data-flint")) ??
                     "figure";
+                const kind = rawKind.toLowerCase().replace(/[^a-z0-9]+/gu, "-");
                 await figure.scrollIntoViewIfNeeded();
                 const file = `${out}/${String(i + 1)}-${kind}-${theme}-${String(at)}.png`;
                 await figure.screenshot({ path: file });

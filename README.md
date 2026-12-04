@@ -15,8 +15,8 @@ an independent repository with your own content and history.
 - Pagefind search, generated social images, favicons and a sitemap
 - Reusable animated diagrams for queues, sorting, paths, trees, hashing,
   scheduling, memory, hex editing, sequence messages and state machines
-- Thirty statistical plots, including distribution, regression, time-series,
-  survival and classification views
+- Interactive Vega-Lite data and statistical charts powered by Microsoft's Flint
+  (`flint-chart`), validated at build time and themed for light and dark modes
 - Typed TSX figure composition imported into MDX, including bespoke SVG figures
 - Editable JavaScript, TypeScript and Python, with interactive input and
   author-defined TextMate grammars
@@ -303,20 +303,18 @@ Read the included guides and component references:
 
 - [Markdown and MDX](src/content/posts/build/markdown-and-mdx-features.mdx)
 - [Animated figures and TSX composition](src/content/posts/build/animated-figures.mdx)
-- [Thirty statistical figures](src/content/posts/build/statistical-figures.mdx)
+- [Interactive Flint charts](src/content/posts/build/flint-charts.mdx)
 - [JavaScript, TypeScript, Python and TextMate grammars](src/content/posts/build/browser-code.mdx)
-- [Figure input contracts and visual checks](src/figures/README.md)
-- [Statistical conventions and limits](src/figures/statistics/README.md)
+- [Figure and Flint input contracts](src/figures/README.md)
 - [Playground props, isolation and package policy](src/playground/README.md)
 
 Example MDX:
 
 ```mdx
-import { Boxplot } from "../../../components/figures";
-import CodePlayground from "../../../components/CodePlayground.astro";
+import FlintChart from "#src/components/FlintChart.astro";
+import CodePlayground from "#src/components/CodePlayground.astro";
 
-<Boxplot props={{ groups: [{ label: "Sample", values: [1, 2, 3, 4, 9] }] }}
-  caption="The central half of the observations and their spread." />
+<FlintChart spec={chartSpec} caption="Drag horizontally to zoom; double-click to reset." />
 
 <CodePlayground language="python" code={`from statistics import mean
 print(mean([1, 2, 3, 4, 9]))`} />
@@ -359,9 +357,10 @@ With the development server running:
 
 ```bash
 npm run test:figures:browser
+npm run test:flint:browser
 npm run test:playground:browser
 npm run test:locale:browser
-npm run figures:shot -- /posts/build/statistical-figures/
+npm run figures:shot -- /posts/build/flint-charts/
 ```
 
 Browser checks use the existing Playwright dependency. On a new machine, install
@@ -517,6 +516,7 @@ five automatic layouts and checked animation steps. Authors supply item IDs,
 labels and relationships without coordinates. See [Scene recipes](src/figures/scene/README.md)
 and `/posts/build/scene-kit/` for the complete visual catalog.
 
-`Bar`, `Pie` and `Area` cover category comparisons, parts of a whole and numeric
-time series. Each includes a static data table. See [chart conventions](src/figures/charts/README.md)
-and `/posts/build/basic-charts/`.
+`FlintChart` covers time series, scatter/regression, heatmaps, confidence
+intervals, kernel density estimates, Q–Q diagnostics and survival curves with
+build-time Vega-Lite validation and interactive controls. See
+[`src/figures/README.md`](src/figures/README.md) and `/posts/build/flint-charts/`.

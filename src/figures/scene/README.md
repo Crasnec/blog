@@ -106,11 +106,10 @@ and representative widths. The browser gallery checks actual font bounds,
 all prepared paths and screenshots. These checks catch implementation
 regressions; authors still review meaning, hierarchy and wording.
 
-To run the browser checks and save inspection images against a fixture build:
+To run the browser checks against a fixture build:
 
 ```sh
-FIGURES_DIST=/absolute/path/to/dist FIGURES_OUT=/tmp/figure-kit-shots \
-    node --test test/basic-charts.browser.ts
+FIGURES_DIST=/absolute/path/to/dist npm run test:figures:browser
 ```
 
 This routes the built pages directly in Playwright and starts no dev server.
