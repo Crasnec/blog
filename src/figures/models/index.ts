@@ -8,3 +8,4 @@ export { simulate as simulateAllocation, holesOf } from "#src/figures/models/mem
 export { runMachine } from "#src/figures/models/state-machine.ts";
 export { simulateQueue } from "#src/figures/models/queue.ts";
 export { traceHexEditor } from "#src/figures/models/hex-editor.ts";
+export { traceFlow } from "#src/figures/models/flow.ts";
