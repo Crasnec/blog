@@ -13,8 +13,8 @@ series:
 import CodePlayground from '#src/components/CodePlayground.astro';
 import PythonNotebook from '#src/components/PythonNotebook.astro';
 import notebook from '#src/content/posts/Statistics/_notebooks/chap12.json';
-import Figure from '#src/components/Figure.astro';
-import plots from '#src/content/posts/Statistics/_figures/chapters-09-14.json';
+import FlintChart from '#src/components/FlintChart.astro';
+import { chart } from '#src/content/posts/Statistics/_figures/flint.ts';
 import codeDecomposition from '#root/public/labs/think-stats/chap12-decomposition.py?raw';
 import codeForecast from '#root/public/labs/think-stats/chap12-forecast.py?raw';
 import codeArima from '#root/public/labs/think-stats/chap12-arima.py?raw';
@@ -123,13 +123,13 @@ $R^2$는 약 0.905입니다. 추세와 계절 성분이 원자료 변동의 약 
 
 <CodePlayground notebook="think-stats-12" title="셀 20" code={notebook.cells[20].code} language="python" timeout={60000} />
 
-<Figure kind="line" props={plots["chap12-045-관측"]} caption="원전 가법 분해: 관측. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="원전 가법 분해: 관측. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
+<FlintChart spec={chart("chap12-045-관측")} caption="원전 가법 분해: 관측. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="원전 가법 분해: 관측. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
 
-<Figure kind="line" props={plots["chap12-045-추세"]} caption="원전 가법 분해: 추세. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="원전 가법 분해: 추세. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
+<FlintChart spec={chart("chap12-045-추세")} caption="원전 가법 분해: 추세. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="원전 가법 분해: 추세. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
 
-<Figure kind="line" props={plots["chap12-045-계절성"]} caption="원전 가법 분해: 계절성. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="원전 가법 분해: 계절성. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
+<FlintChart spec={chart("chap12-045-계절성")} caption="원전 가법 분해: 계절성. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="원전 가법 분해: 계절성. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
 
-<Figure kind="line" props={plots["chap12-045-잔차"]} caption="원전 가법 분해: 잔차. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="원전 가법 분해: 잔차. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
+<FlintChart spec={chart("chap12-045-잔차")} caption="원전 가법 분해: 잔차. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="원전 가법 분해: 잔차. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
 
 직접 계산한 결과와 비슷하고, 세부 구현에 따른 차이가 있습니다. 계절 분해는 구조를 이해하는 데 도움이 되며 예측에도 사용할 수 있습니다.
 
@@ -137,9 +137,9 @@ $R^2$는 약 0.905입니다. 추세와 계절 성분이 원자료 변동의 약 
 
 발전원을 nuclear 또는 solar로 고르세요. 원전에는 가법, 소규모 태양광에는 승법 분해를 씁니다. 빈칸이면 2001년 1월~2024년 6월 원전 자료 282개월입니다. 분해는 전체 관측 자료의 모양을 설명하며, 가운데 이동평균은 미래 값을 함께 쓰므로 그대로 실시간 예측으로 읽으면 안 됩니다.
 
-<Figure kind="line" props={plots["nuclear"]} caption="282개월 원전 발전량. 월별 관측 간격을 같은 폭으로 배치했습니다." label="282개월 원전 발전량. 월별 관측 간격을 같은 폭으로 배치했습니다." />
+<FlintChart spec={chart("nuclear")} caption="282개월 원전 발전량. 월별 관측 간격을 같은 폭으로 배치했습니다." label="282개월 원전 발전량. 월별 관측 간격을 같은 폭으로 배치했습니다." />
 
-<Figure kind="line" props={plots["seasonal"]} caption="기본 가법 분해의 1~12월 계절 성분. 장기 추세를 제거하고 남은 반복 변동입니다." label="기본 가법 분해의 1~12월 계절 성분. 장기 추세를 제거하고 남은 반복 변동입니다." />
+<FlintChart spec={chart("seasonal")} caption="기본 가법 분해의 1~12월 계절 성분. 장기 추세를 제거하고 남은 반복 변동입니다." label="기본 가법 분해의 1~12월 계절 성분. 장기 추세를 제거하고 남은 반복 변동입니다." />
 
 <CodePlayground title="Think Stats 12장 · 추세와 계절성 나누기" code={codeDecomposition} language="python" timeout={60000} />
 
@@ -208,7 +208,7 @@ $R^2$는 약 0.905입니다. 추세와 계절 성분이 원자료 변동의 약 
 
 끝에서 평가할 개월 수를 입력하세요. 빈칸이면 마지막 60개월입니다. 추세와 계절 성분을 훈련 구간에서만 구하고, 보류한 기간에서 MAPE를 계산합니다. 미래에 구조가 바뀌면 같은 추세가 이어진다는 가정도 깨질 수 있습니다.
 
-<Figure kind="line" props={plots["forecast"]} caption="마지막 60개월의 관측값과, 그보다 앞선 자료로만 만든 선형 추세+계절 예측." label="마지막 60개월의 관측값과, 그보다 앞선 자료로만 만든 선형 추세+계절 예측." />
+<FlintChart spec={chart("forecast")} caption="마지막 60개월의 관측값과, 그보다 앞선 자료로만 만든 선형 추세+계절 예측." label="마지막 60개월의 관측값과, 그보다 앞선 자료로만 만든 선형 추세+계절 예측." />
 
 <CodePlayground title="Think Stats 12장 · 과거로 미래를 예측해 보기" code={codeForecast} language="python" timeout={60000} />
 
@@ -234,13 +234,13 @@ $$y_t=T_t+S_t+e_t$$
 
 <CodePlayground notebook="think-stats-12" title="셀 38" code={notebook.cells[38].code} language="python" timeout={60000} />
 
-<Figure kind="line" props={plots["chap12-083-관측"]} caption="태양광 승법 분해: 관측. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="태양광 승법 분해: 관측. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
+<FlintChart spec={chart("chap12-083-관측")} caption="태양광 승법 분해: 관측. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="태양광 승법 분해: 관측. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
 
-<Figure kind="line" props={plots["chap12-083-추세"]} caption="태양광 승법 분해: 추세. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="태양광 승법 분해: 추세. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
+<FlintChart spec={chart("chap12-083-추세")} caption="태양광 승법 분해: 추세. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="태양광 승법 분해: 추세. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
 
-<Figure kind="line" props={plots["chap12-083-계절성"]} caption="태양광 승법 분해: 계절성. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="태양광 승법 분해: 계절성. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
+<FlintChart spec={chart("chap12-083-계절성")} caption="태양광 승법 분해: 계절성. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="태양광 승법 분해: 계절성. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
 
-<Figure kind="line" props={plots["chap12-083-잔차"]} caption="태양광 승법 분해: 잔차. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="태양광 승법 분해: 잔차. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
+<FlintChart spec={chart("chap12-083-잔차")} caption="태양광 승법 분해: 잔차. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." label="태양광 승법 분해: 잔차. 월 간격은 같은 폭이며, 계산할 수 없는 양끝 추세·잔차는 제외했습니다." />
 
 계절 성분과 잔차 성분은 이제 더하는 양이 아니라 곱하는 배율입니다. 계절 성분은 추세의 약 0.68~1.26배 사이에서 움직입니다. 잔차 성분은 초기의 일부 예외를 빼면 대체로 1에서 ±5% 이내입니다. 각 성분을 꺼냅니다.
 
@@ -444,9 +444,9 @@ $R^2$도 비슷하지만 일치하지는 않습니다.
 
 AR 차수를 1, 2, 3 중 고르세요. 브라우저 실습은 원문의 희소 ARMA보다 작은 SARIMA(p,0,0)(0,1,0,12)를 사용합니다. 마지막 60개월은 적합에 쓰지 않습니다. 표시되는 95% 구간은 미래 관측값의 모형 기반 예측구간이며, 평균에 대한 신뢰구간이 아닙니다.
 
-<Figure kind="acf" props={plots["acf"]} caption="훈련 원전 자료를 12개월 차분한 뒤의 ACF. 점선은 백색잡음일 때의 점별 근사 기준입니다." label="훈련 원전 자료를 12개월 차분한 뒤의 ACF. 점선은 백색잡음일 때의 점별 근사 기준입니다." />
+<FlintChart spec={chart("acf")} caption="훈련 원전 자료를 12개월 차분한 뒤의 ACF. 점선은 백색잡음일 때의 점별 근사 기준입니다." label="훈련 원전 자료를 12개월 차분한 뒤의 ACF. 점선은 백색잡음일 때의 점별 근사 기준입니다." />
 
-<Figure kind="line" props={plots["arima"]} caption="기본 SARIMA(1,0,0)(0,1,0,12)의 60개월 예측과 95% 예측구간 하한·상한. 월 간격은 같은 폭입니다." label="기본 SARIMA(1,0,0)(0,1,0,12)의 60개월 예측과 95% 예측구간 하한·상한. 월 간격은 같은 폭입니다." />
+<FlintChart spec={chart("arima")} caption="기본 SARIMA(1,0,0)(0,1,0,12)의 60개월 예측과 95% 예측구간 하한·상한. 월 간격은 같은 폭입니다." label="기본 SARIMA(1,0,0)(0,1,0,12)의 60개월 예측과 95% 예측구간 하한·상한. 월 간격은 같은 폭입니다." />
 
 <CodePlayground title="Think Stats 12장 · ARIMA 예측과 구간" code={codeArima} language="python" timeout={60000} />
 

@@ -13,8 +13,8 @@ series:
 import CodePlayground from '#src/components/CodePlayground.astro';
 import PythonNotebook from '#src/components/PythonNotebook.astro';
 import notebook from '#src/content/posts/Statistics/_notebooks/chap01.json';
-import Figure from '#src/components/Figure.astro';
-import plots from '#src/content/posts/Statistics/_figures/plots.json';
+import FlintChart from '#src/components/FlintChart.astro';
+import { chart } from '#src/content/posts/Statistics/_figures/flint.ts';
 import missingCode from '#root/public/labs/think-stats/chap01-missing.py?raw';
 import outlierCode from '#root/public/labs/think-stats/chap01-outlier.py?raw';
 import chapterCode from '#root/public/labs/think-stats/chap01-browser.py?raw';
@@ -290,7 +290,7 @@ NSFG 데이터셋에는 모두 243개 변수가 있습니다. 이 책의 탐색�
 
 아래 작은 예제에서 마지막 값을 5에서 100으로 바꾸어 보세요. 평균은 2.6에서 21.6으로 바뀌고 중앙값은 2로 남습니다. 실제 출생 체중 자료와는 별개의 예제입니다.
 
-<Figure kind="line" props={plots["outlier"]} caption="가로축은 마지막 관측값입니다. 5에서 100으로 늘리면 평균은 2.6에서 21.6으로 움직이고, 중앙값은 2에 머뭅니다." />
+<FlintChart spec={chart("outlier")} caption="가로축은 마지막 관측값입니다. 5에서 100으로 늘리면 평균은 2.6에서 21.6으로 움직이고, 중앙값은 2에 머뭅니다." />
 
 <CodePlayground title="1장 · 마지막 값 하나를 바꾸기" code={outlierCode} language="python" timeout={60000} />
 

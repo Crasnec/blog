@@ -13,8 +13,8 @@ series:
 import CodePlayground from '#src/components/CodePlayground.astro';
 import PythonNotebook from '#src/components/PythonNotebook.astro';
 import notebook from '#src/content/posts/Statistics/_notebooks/chap10.json';
-import Figure from '#src/components/Figure.astro';
-import plots from '#src/content/posts/Statistics/_figures/chapters-09-14.json';
+import FlintChart from '#src/components/FlintChart.astro';
+import { chart } from '#src/content/posts/Statistics/_figures/flint.ts';
 import codeBrowser from '#root/public/labs/think-stats/chap10-browser.py?raw';
 import codeMse from '#root/public/labs/think-stats/chap10-mse.py?raw';
 import codeBootstrap from '#root/public/labs/think-stats/chap10-bootstrap.py?raw';
@@ -111,7 +111,7 @@ Allen B. Downey의 《Think Stats》 3판, 10장 「Least Squares」의 한국�
 
 날개 길이를 입력하세요. 빈칸이면 190mm입니다. 151마리 자료에 맞춘 기울기는 약 32.831690g/mm, 훈련 R²는 약 0.219입니다. 출력의 예측 평균은 새 펭귄 한 마리의 실제 체중과 다를 수 있습니다.
 
-<Figure kind="scatter" props={plots["leastSquares"]} caption="아델리펭귄 151마리의 날개 길이와 체중, 절편을 포함한 최소제곱 직선." label="아델리펭귄 151마리의 날개 길이와 체중, 절편을 포함한 최소제곱 직선." />
+<FlintChart spec={chart("leastSquares")} caption="아델리펭귄 151마리의 날개 길이와 체중, 절편을 포함한 최소제곱 직선." label="아델리펭귄 151마리의 날개 길이와 체중, 절편을 포함한 최소제곱 직선." />
 
 <CodePlayground title="Think Stats 10장 · 날개 길이로 체중 예측하기" code={codeBrowser} language="python" timeout={60000} />
 
@@ -193,7 +193,7 @@ Allen B. Downey의 《Think Stats》 3판, 10장 「Least Squares」의 한국�
 
 작은 자료 x=[1,2,3,4,5], y=[2,3,5,4,6]에 직선을 맞춥니다. 기울기는 고정하고 절편만 입력한 만큼 옮겨 보세요. 기본 이동량 0에서 MSE는 0.38이고, 2만큼 옮기면 4.38입니다.
 
-<Figure kind="line" props={plots["mse"]} caption="최소제곱 절편에서 d만큼 이동한 직선의 MSE. 이 예에서는 MSE=0.38+d²입니다." label="최소제곱 절편에서 d만큼 이동한 직선의 MSE. 이 예에서는 MSE=0.38+d²입니다." />
+<FlintChart spec={chart("mse")} caption="최소제곱 절편에서 d만큼 이동한 직선의 MSE. 이 예에서는 MSE=0.38+d²입니다." label="최소제곱 절편에서 d만큼 이동한 직선의 MSE. 이 예에서는 MSE=0.38+d²입니다." />
 
 <CodePlayground title="Think Stats 10장 · 직선을 옮기면 MSE는 어떻게 될까" code={codeMse} language="python" timeout={60000} />
 
@@ -219,7 +219,7 @@ Allen B. Downey의 《Think Stats》 3판, 10장 「Least Squares」의 한국�
 
 <CodePlayground notebook="think-stats-10" title="셀 35" code={notebook.cells[35].code} language="python" timeout={60000} />
 
-<Figure kind="line" props={plots["chap10-080"]} caption="재표집한 기울기의 KDE. 재표집 기울기 평균의 위치를 주석으로 표시했습니다." label="재표집한 기울기의 KDE. 재표집 기울기 평균의 위치를 주석으로 표시했습니다." />
+<FlintChart spec={chart("chap10-080")} caption="재표집한 기울기의 KDE. 재표집 기울기 평균의 위치를 주석으로 표시했습니다." label="재표집한 기울기의 KDE. 재표집 기울기 평균의 위치를 주석으로 표시했습니다." />
 
 백분위수로 90% 신뢰구간을 구할 수 있습니다.
 
@@ -239,7 +239,7 @@ Allen B. Downey의 《Think Stats》 3판, 10장 「Least Squares」의 한국�
 
 부트스트랩 횟수와 신뢰수준을 입력하세요. 빈칸이면 1,001회와 90%입니다. 개체를 (날개 길이, 체중) 쌍으로 재표집합니다. 기울기들의 표준편차는 기울기의 SE이며, 펭귄 체중 자체의 SD와는 단위부터 다릅니다.
 
-<Figure kind="ecdf" props={plots["slopes"]} caption="부트스트랩 기울기의 경험적 CDF. 양끝 백분위수로 기울기의 구간을 만듭니다." label="부트스트랩 기울기의 경험적 CDF. 양끝 백분위수로 기울기의 구간을 만듭니다." />
+<FlintChart spec={chart("slopes")} caption="부트스트랩 기울기의 경험적 CDF. 양끝 백분위수로 기울기의 구간을 만듭니다." label="부트스트랩 기울기의 경험적 CDF. 양끝 백분위수로 기울기의 구간을 만듭니다." />
 
 <CodePlayground title="Think Stats 10장 · 기울기의 표준오차와 신뢰구간" code={codeBootstrap} language="python" timeout={60000} />
 
@@ -315,7 +315,7 @@ BRFSS 원자료를 불러오는 코드는 내려받는 노트북에 있습니다
 
 <CodePlayground notebook="think-stats-10" title="셀 53" code={notebook.cells[53].code} language="python" timeout={60000} />
 
-<Figure kind="line" props={plots["chap10-120"]} caption="키에 대한 체중 회귀의 잔차 밀도. 오른쪽 꼬리가 더 깁니다." label="키에 대한 체중 회귀의 잔차 밀도. 오른쪽 꼬리가 더 깁니다." />
+<FlintChart spec={chart("chap10-120")} caption="키에 대한 체중 회귀의 잔차 밀도. 오른쪽 꼬리가 더 깁니다." label="키에 대한 체중 회귀의 잔차 밀도. 오른쪽 꼬리가 더 깁니다." />
 
 잔차 분포는 오른쪽으로 치우쳐 있습니다. 그것만으로 곧바로 잘못된 모형이라는 뜻은 아니지만, 현재 직선이 관계의 모양을 충분히 담지 못했을 수 있습니다. 체중이 로그정규분포에 가깝다면 로그 체중은 정규분포에 가까우므로, 이번에는 키로 로그 체중을 설명하는 직선을 맞추겠습니다.
 
@@ -335,7 +335,7 @@ BRFSS 원자료를 불러오는 코드는 내려받는 노트북에 있습니다
 
 <CodePlayground notebook="think-stats-10" title="셀 58" code={notebook.cells[58].code} language="python" timeout={60000} />
 
-<Figure kind="line" props={plots["chap10-129"]} caption="로그 체중 회귀의 잔차 밀도. 단위는 체중 자체의 kg와 다릅니다." label="로그 체중 회귀의 잔차 밀도. 단위는 체중 자체의 kg와 다릅니다." />
+<FlintChart spec={chart("chap10-129")} caption="로그 체중 회귀의 잔차 밀도. 단위는 체중 자체의 kg와 다릅니다." label="로그 체중 회귀의 잔차 밀도. 단위는 체중 자체의 kg와 다릅니다." />
 
 산점도와 잔차 모양은 키와 로그 체중의 관계가 직선으로 더 잘 표현된다는 것을 보여 줍니다. 로그 변환 후 상관도 조금 더 큽니다.
 

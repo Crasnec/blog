@@ -13,8 +13,8 @@ series:
 import CodePlayground from '#src/components/CodePlayground.astro';
 import PythonNotebook from '#src/components/PythonNotebook.astro';
 import notebook from '#src/content/posts/Statistics/_notebooks/chap05.json';
-import Figure from '#src/components/Figure.astro';
-import plots from '#src/content/posts/Statistics/_figures/plots.json';
+import FlintChart from '#src/components/FlintChart.astro';
+import { chart } from '#src/content/posts/Statistics/_figures/flint.ts';
 import poissonCode from '#root/public/labs/think-stats/chap05-poisson.py?raw';
 import exponentialCode from '#root/public/labs/think-stats/chap05-exponential.py?raw';
 import chapterCode from '#root/public/labs/think-stats/chap05-browser.py?raw';
@@ -280,7 +280,7 @@ SciPy의 `factorial` 함수는 `1`부터 `k`까지의 정수를 모두 곱합니
 
 득점률 6은 평균 대기 시간 10분에 해당합니다. 첫 1분 안에 득점할 확률은 약 0.095163입니다. 득점률을 2로 바꾸면 평균 대기 시간은 30분이 됩니다.
 
-<Figure kind="line" props={plots["exponential-models"]} caption="가로축은 분, 세로축은 누적확률입니다. 득점률 6인 모형이 득점률 2보다 첫 골을 더 빨리 예측합니다." />
+<FlintChart spec={chart("exponential-models")} caption="가로축은 분, 세로축은 누적확률입니다. 득점률 6인 모형이 득점률 2보다 첫 골을 더 빨리 예측합니다." />
 
 <CodePlayground title="5장 · 첫 골까지 기다리는 시간" code={exponentialCode} language="python" timeout={60000} />
 

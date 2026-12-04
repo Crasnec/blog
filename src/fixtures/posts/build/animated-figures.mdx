@@ -5,28 +5,13 @@ description: Reusable data-driven figures and post-specific TSX compositions imp
 tags: [mdx, figures]
 ---
 
-import { DeploymentLatency, LatencyDistribution, ServiceFlow, WorkerQueues } from "#src/fixtures/posts/build/_figures/AnimatedExamples.tsx";
+import { ServiceFlow, WorkerQueues } from "#src/fixtures/posts/build/_figures/AnimatedExamples.tsx";
 import CheckoutComparison from "#src/fixtures/posts/build/_figures/CheckoutComparison.tsx";
-import LatencyComparison from "#src/fixtures/posts/build/_figures/LatencyComparison.tsx";
 import NormalCoverage from "#src/fixtures/posts/build/_figures/NormalCoverage.tsx";
 
-Place a `<Figure>` in a post to animate it when it enters the viewport. It follows the site's theme, offers replay after finishing, and holds its final frame for readers who prefer reduced motion.
-
-For category comparisons, parts of a whole and filled time series, see [basic charts](/posts/build/basic-charts/): bars, pies, donuts and areas.
+Place a `<Figure>` in a post to animate a mechanism or diagram when it enters the viewport. It follows the site's theme, offers replay after finishing, and holds its final frame for readers who prefer reduced motion. For data and statistical charts, use `<FlintChart>` backed by Flint (`flint-chart`).
 
 To assemble a diagram without drawing code, start with [the scene kit](/posts/build/scene-kit/): a visual catalog, automatic layouts and checked animation steps.
-
-## Time series: line
-
-The line draws from left to right, with its current value following the pen. A `notes` annotation appears when the pen reaches its position.
-
-<DeploymentLatency />
-
-## Distributions: distribution
-
-Samples fall into bins one at a time. Side-by-side groups can reveal different tails even when their means are similar. The upper five percent use the accent colour.
-
-<LatencyDistribution />
 
 ## Request flow: flow
 
@@ -46,12 +31,6 @@ import CheckoutComparison from "#src/fixtures/posts/build/_figures/CheckoutCompa
 <CheckoutComparison registers={3} customers={12} />
 ```
 
-## Post-specific TSX: several views of one sample
-
-`_figures/LatencyComparison.tsx` passes one sample to an ECDF and a boxplot. TSX owns the post's data and composition, while shared figures handle computation and drawing. Replace `groups` and `unit` to use another sample.
-
-<LatencyComparison />
-
 ## Post-specific TSX: a bespoke SVG
 
 A drawing that does not fit an existing kind can use SVG directly inside TSX. `_figures/NormalCoverage.tsx` computes a normal density and cumulative probability, then shades the central interval. `SvgFigure` supplies the accessible description and caption.
@@ -64,4 +43,4 @@ This example passes different arrivals, service durations and labels to the same
 
 <WorkerQueues />
 
-For more worked examples, read [the statistical graph guide](/posts/build/statistical-figures/), [sorting algorithms](/posts/build/figure-sort/), [pathfinding](/posts/build/figure-grid-search/), [tree height](/posts/build/figure-tree/), [hash ownership](/posts/build/figure-hash-ring/), [CPU scheduling](/posts/build/figure-gantt/), [memory fragmentation](/posts/build/figure-memory/), [TCP messages](/posts/build/figure-sequence/), [circuit breakers](/posts/build/figure-state-machine/), [latency heatmaps](/posts/build/figure-heatmap/) and [different input data](/posts/build/figure-data-inputs/). To edit code and generate plots yourself, open [the browser playground](/posts/build/browser-code/).
+For more worked examples, read [sorting algorithms](/posts/build/figure-sort/), [pathfinding](/posts/build/figure-grid-search/), [tree height](/posts/build/figure-tree/), [hash ownership](/posts/build/figure-hash-ring/), [CPU scheduling](/posts/build/figure-gantt/), [memory fragmentation](/posts/build/figure-memory/), [TCP messages](/posts/build/figure-sequence/), [circuit breakers](/posts/build/figure-state-machine/) and [different input data](/posts/build/figure-data-inputs/). To edit code and generate plots yourself, open [the browser playground](/posts/build/browser-code/).

@@ -13,8 +13,8 @@ series:
 import CodePlayground from '#src/components/CodePlayground.astro';
 import PythonNotebook from '#src/components/PythonNotebook.astro';
 import notebook from '#src/content/posts/Statistics/_notebooks/chap06.json';
-import Figure from '#src/components/Figure.astro';
-import plots from '#src/content/posts/Statistics/_figures/plots.json';
+import FlintChart from '#src/components/FlintChart.astro';
+import { chart } from '#src/content/posts/Statistics/_figures/flint.ts';
 import densityCode from '#root/public/labs/think-stats/chap06-density.py?raw';
 import bandwidthCode from '#root/public/labs/think-stats/chap06-bandwidth.py?raw';
 import chapterCode from '#root/public/labs/think-stats/chap06-browser.py?raw';
@@ -111,7 +111,7 @@ CDF는 연속적인 자료에도 잘 맞습니다. 예로 NSFG 임신 파일에 
 
 <CodePlayground notebook="think-stats-06" title="셀 14" code={notebook.cells[14].code} language="python" timeout={60000} />
 
-<Figure kind="line" props={plots["chap06-039-0"]} caption="출생 체중으로 맞춘 정규분포의 PDF. y축은 확률이 아닌 밀도이며 종 모양입니다. 가로축은 체중(lb)입니다." />
+<FlintChart spec={chart("chap06-039-0")} caption="출생 체중으로 맞춘 정규분포의 PDF. y축은 확률이 아닌 밀도이며 종 모양입니다. 가로축은 체중(lb)입니다." />
 
 결과는 정규분포의 특징인 종 모양입니다.
 
@@ -183,7 +183,7 @@ PDF 아래의 넓이는 다음 함수로 계산할 수 있습니다. `NormalPdf`
 
 <CodePlayground notebook="think-stats-06" title="셀 27" code={notebook.cells[27].code} language="python" timeout={60000} />
 
-<Figure kind="line" props={plots["chap06-066-0"]} caption="경기당 득점률 6인 지수분포의 PDF. 시작점의 밀도는 6으로 1보다 크지만 전체 넓이는 1입니다. 가로축은 시간(경기 단위)입니다." />
+<FlintChart spec={chart("chap06-066-0")} caption="경기당 득점률 6인 지수분포의 PDF. 시작점의 밀도는 6으로 1보다 크지만 전체 넓이는 1입니다. 가로축은 시간(경기 단위)입니다." />
 
 y축을 보면 일부 밀도가 1보다 큽니다. 확률밀도가 확률 자체가 아니라는 점을 다시 보여 줍니다. 반면 밀도 곡선 아래의 넓이는 확률이므로 1을 넘을 수 없습니다.
 
@@ -271,7 +271,7 @@ SciPy의 `gaussian_kde`가 이 알고리즘을 구현합니다. 출생 체중의
 
 <CodePlayground notebook="think-stats-06" title="셀 44" code={notebook.cells[44].code} language="python" timeout={60000} />
 
-<Figure kind="line" props={plots["chap06-101-0"]} caption="SciPy의 가우스 KDE로 추정한 출생 체중의 확률밀도 곡선. 가로축은 체중(lb)입니다." />
+<FlintChart spec={chart("chap06-101-0")} caption="SciPy의 가우스 KDE로 추정한 출생 체중의 확률밀도 곡선. 가로축은 체중(lb)입니다." />
 
 `thinkstats`의 `Pdf` 객체는 `gaussian_kde`의 결과와 밀도를 계산할 범위인 정의역을 받습니다. 다음과 같이 만듭니다.
 
@@ -281,7 +281,7 @@ SciPy의 `gaussian_kde`가 이 알고리즘을 구현합니다. 출생 체중의
 
 <CodePlayground notebook="think-stats-06" title="셀 46" code={notebook.cells[46].code} language="python" timeout={60000} />
 
-<Figure kind="line" props={plots["chap06-105-0"]} caption="출생 체중의 KDE와 정규 PDF 비교. 두 곡선이 같은 밀도 단위를 사용합니다. 가로축은 체중(lb)입니다." />
+<FlintChart spec={chart("chap06-105-0")} caption="출생 체중의 KDE와 정규 PDF 비교. 두 곡선이 같은 밀도 단위를 사용합니다. 가로축은 체중(lb)입니다." />
 
 커널 밀도 추정으로 데이터셋의 분포와 이론 모형을 비교할 수 있습니다. 이 그림이 CDF보다 익숙하게 느껴지는 독자도 있을 것입니다. 하지만 CDF에 익숙한 독자에게는 CDF 비교가 더 나을 때가 많습니다.
 
@@ -289,7 +289,7 @@ SciPy의 `gaussian_kde`가 이 알고리즘을 구현합니다. 출생 체중의
 
 다섯 관측값에 같은 너비의 커널을 놓습니다. h를 0.5에서 0.1이나 1로 바꾸어 곡선의 굴곡과 [0, 4] 안의 추정 확률을 비교하세요. 전체 넓이는 1로 유지됩니다.
 
-<Figure kind="kde" props={plots["bandwidth"]} caption="기본값 h=0.5의 밀도 곡선입니다. 아래 실행창에서 h를 바꾸면 실행 결과의 그림이 달라집니다." />
+<FlintChart spec={chart("bandwidth")} caption="기본값 h=0.5의 밀도 곡선입니다. 아래 실행창에서 h를 바꾸면 실행 결과의 그림이 달라집니다." />
 
 <CodePlayground title="6장 · 커널의 너비 바꾸기" code={bandwidthCode} language="python" timeout={60000} />
 
@@ -355,7 +355,7 @@ SciPy의 `gaussian_kde`가 이 알고리즘을 구현합니다. 출생 체중의
 
 <CodePlayground notebook="think-stats-06" title="셀 54" code={notebook.cells[54].code} language="python" timeout={60000} />
 
-<Figure kind="line" props={plots["chap06-125-0"]} caption="출생 간격 PMF의 확률을 가중치로 사용한 KDE 밀도 추정. 가로축은 출생 간격(분)입니다." />
+<FlintChart spec={chart("chap06-125-0")} caption="출생 간격 PMF의 확률을 가중치로 사용한 KDE 밀도 추정. 가로축은 출생 간격(분)입니다." />
 
 추정한 밀도가 지수 모형을 따르는지 알아보려면, 자료와 평균이 같은 `ExponentialCdf`를 만들 수 있습니다.
 
@@ -375,7 +375,7 @@ SciPy의 `gaussian_kde`가 이 알고리즘을 구현합니다. 출생 체중의
 
 <CodePlayground notebook="think-stats-06" title="셀 58" code={notebook.cells[58].code} language="python" timeout={60000} />
 
-<Figure kind="line" props={plots["chap06-134-0"]} caption="이산 CDF의 점 사이를 선으로 이은 그림. 계단 대신 보간된 곡선으로 보입니다. 가로축은 출생 간격(분)입니다." />
+<FlintChart spec={chart("chap06-134-0")} caption="이산 CDF의 점 사이를 선으로 이은 그림. 계단 대신 보간된 곡선으로 보입니다. 가로축은 출생 간격(분)입니다." />
 
 마지막으로 PDF는 연속 CDF의 미분이고, CDF는 PDF의 적분입니다.
 

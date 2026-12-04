@@ -13,8 +13,8 @@ series:
 import CodePlayground from '#src/components/CodePlayground.astro';
 import PythonNotebook from '#src/components/PythonNotebook.astro';
 import notebook from '#src/content/posts/Statistics/_notebooks/chap04.json';
-import Figure from '#src/components/Figure.astro';
-import plots from '#src/content/posts/Statistics/_figures/plots.json';
+import FlintChart from '#src/components/FlintChart.astro';
+import { chart } from '#src/content/posts/Statistics/_figures/flint.ts';
 import cdfCode from '#root/public/labs/think-stats/chap04-cdf.py?raw';
 import inverseCode from '#root/public/labs/think-stats/chap04-inverse.py?raw';
 import chapterCode from '#root/public/labs/think-stats/chap04-browser.py?raw';
@@ -138,7 +138,7 @@ CDF를 구하는 한 가지 방법은 PMF에서 출발하는 것입니다. 다�
 
 <CodePlayground notebook="think-stats-04" title="셀 21" code={notebook.cells[21].code} language="python" timeout={60000} />
 
-<Figure kind="ecdf" props={plots["small-cdf"]} caption="1, 2, 2, 3, 5의 누적분포함수. 2 이하의 비율은 0.6, 3과 4 이하의 비율은 0.8입니다." />
+<FlintChart spec={chart("small-cdf")} caption="1, 2, 2, 3, 5의 누적분포함수. 2 이하의 비율은 0.6, 3과 4 이하의 비율은 0.8입니다." />
 
 두 번째 예로 앞 절의 달리기 속도 분포를 나타내는 `Cdf`를 만들겠습니다. `Cdf` 클래스의 `from_seq` 함수로 시퀀스에서 `Cdf` 객체를 만들 수 있습니다.
 

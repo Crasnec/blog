@@ -13,8 +13,8 @@ series:
 import CodePlayground from '#src/components/CodePlayground.astro';
 import PythonNotebook from '#src/components/PythonNotebook.astro';
 import notebook from '#src/content/posts/Statistics/_notebooks/chap03.json';
-import Figure from '#src/components/Figure.astro';
-import plots from '#src/content/posts/Statistics/_figures/plots.json';
+import FlintChart from '#src/components/FlintChart.astro';
+import { chart } from '#src/content/posts/Statistics/_figures/flint.ts';
 import pmfCode from '#root/public/labs/think-stats/chap03-pmf.py?raw';
 import normalizeCode from '#root/public/labs/think-stats/chap03-normalize.py?raw';
 import chapterCode from '#root/public/labs/think-stats/chap03-browser.py?raw';
@@ -197,7 +197,7 @@ pandas의 `interval_range` 함수는 각 레이블이 값의 구간을 나타내
 
 아래 그림에서는 두 분포의 확률을 칸의 진하기로 비교했습니다.
 
-<Figure kind="heatmap" props={plots["classes"]} caption="각 칸은 해당 수업 규모의 확률입니다. 학생이 관측한 분포에는 큰 수업의 비중이 높습니다. 열은 대표 수업 규모(명)입니다." />
+<FlintChart spec={chart("classes")} caption="각 칸은 해당 수업 규모의 확률입니다. 학생이 관측한 분포에는 큰 수업의 비중이 높습니다. 열은 대표 수업 규모(명)입니다." />
 
 학생이 관측하는 분포에는 작은 수업이 적고 큰 수업이 많습니다. 편향된 평균은 29.1명으로, 실제 평균보다 거의 25% 큽니다.
 

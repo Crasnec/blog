@@ -1,49 +1,6 @@
 /** Post-specific data and captions; all drawing uses reusable typed components. */
-import { Line, Distribution, Flow, Queue, type DiagramProps } from "#src/components/figures/index.tsx";
+import { Flow, Queue, type DiagramProps } from "#src/components/figures/index.tsx";
 import type { FigureInputs } from "#src/figures/inputs.ts";
-import { lognormalSamples } from "#src/figures/generators.ts";
-
-const deploymentLatencyData = {
-    unit: "p99 latency (ms)",
-    xLabels: ["14:00", "14:30", "15:00"],
-    series: [
-        {
-            label: "p99",
-            values: [180, 175, 190, 185, 182, 640, 720, 690, 300, 190, 185, 180, 178],
-        },
-        {
-            label: "p50",
-            values: [60, 58, 62, 61, 60, 95, 110, 104, 70, 62, 60, 59, 60],
-            tone: "muted",
-        },
-    ],
-    notes: [
-        {
-            at: 5,
-            text: "Deploy v2.3",
-        },
-        {
-            at: 8,
-            text: "Rollback",
-        },
-    ],
-} satisfies FigureInputs["line"];
-
-const latencyDistributionData = {
-    unit: "ms",
-    max: 1000,
-    groups: [
-        {
-            label: "Server A",
-            samples: [...lognormalSamples(70, 130, 0.25, 1)],
-        },
-        {
-            label: "Server B",
-            samples: [...lognormalSamples(66, 95, 0.3, 2), ...[430, 470, 520, 610, 900]],
-        },
-    ],
-    markers: ["p50", "p99"],
-} satisfies FigureInputs["distribution"];
 
 const serviceFlowData = {
     nodes: [
@@ -119,26 +76,6 @@ const workerQueuesData = {
         label: "Long job",
     },
 } satisfies FigureInputs["queue"];
-
-export function DeploymentLatency(input: Partial<DiagramProps<"line">>) {
-    return (
-        <Line
-            props={deploymentLatencyData}
-            caption="p99 latency spikes after deployment and falls after rollback."
-            {...input}
-        />
-    );
-}
-
-export function LatencyDistribution(input: Partial<DiagramProps<"distribution">>) {
-    return (
-        <Distribution
-            props={latencyDistributionData}
-            caption="Compare the central response times with the much longer upper tail of server B."
-            {...input}
-        />
-    );
-}
 
 export function ServiceFlow(input: Partial<DiagramProps<"flow">>) {
     return (

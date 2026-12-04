@@ -13,8 +13,8 @@ series:
 import CodePlayground from '#src/components/CodePlayground.astro';
 import PythonNotebook from '#src/components/PythonNotebook.astro';
 import notebook from '#src/content/posts/Statistics/_notebooks/chap09.json';
-import Figure from '#src/components/Figure.astro';
-import plots from '#src/content/posts/Statistics/_figures/chapters-09-14.json';
+import FlintChart from '#src/components/FlintChart.astro';
+import { chart } from '#src/content/posts/Statistics/_figures/flint.ts';
 import codeCoins from '#root/public/labs/think-stats/chap09-coins.py?raw';
 import codePermutation from '#root/public/labs/think-stats/chap09-permutation.py?raw';
 import codeDice from '#root/public/labs/think-stats/chap09-dice.py?raw';
@@ -86,7 +86,7 @@ David MacKay의 《Information Theory, Inference, and Learning Algorithms》에 
 
 앞면 횟수를 바꿔 보세요. 빈칸이면 140번입니다. 기본값의 검정통계량은 15, 이항분포의 양측 p값은 약 0.0664입니다. 원문의 0.071은 유한한 모의실험의 비율이어서 조금 다릅니다. 아래 기준 그림은 편차 0~40만 표시하지만 계산은 가능한 편차 전체를 포함합니다.
 
-<Figure kind="line" props={plots["coins"]} caption="공정한 동전 250번의 절대편차 D에 대한 정확한 확률. 관측값은 D=15입니다." label="공정한 동전 250번의 절대편차 D에 대한 정확한 확률. 관측값은 D=15입니다." />
+<FlintChart spec={chart("coins")} caption="공정한 동전 250번의 절대편차 D에 대한 정확한 확률. 관측값은 D=15입니다." label="공정한 동전 250번의 절대편차 D에 대한 정확한 확률. 관측값은 D=15입니다." />
 
 <CodePlayground title="Think Stats 9장 · 공정한 동전의 편차" code={codeCoins} language="python" timeout={60000} />
 
@@ -138,7 +138,7 @@ NSFG 자료에서 첫아이의 평균 임신 기간은 다른 아이보다 조�
 
 <CodePlayground notebook="think-stats-09" title="셀 18" code={notebook.cells[18].code} language="python" timeout={60000} />
 
-<Figure kind="line" props={plots["chap09-045"]} caption="평균 차이 절댓값의 귀무분포 KDE. 관측값은 약 0.078주입니다." label="평균 차이 절댓값의 귀무분포 KDE. 관측값은 약 0.078주입니다." />
+<FlintChart spec={chart("chap09-045")} caption="평균 차이 절댓값의 귀무분포 KDE. 관측값은 약 0.078주입니다." label="평균 차이 절댓값의 귀무분포 KDE. 관측값은 약 0.078주입니다." />
 
 p값은 관측값 이상인 모의실험 결과가 차지하는 비율로 계산하겠습니다.
 
@@ -160,7 +160,7 @@ p값은 관측값 이상인 모의실험 결과가 차지하는 비율로 계산
 
 통계량을 mean 또는 std로 고르고 순열 횟수를 입력하세요. 빈칸이면 평균 차이를 1,001번 비교합니다. 기본값의 관측 차이는 약 0.078037주입니다. 아래는 그 기본 순열표본의 경험적 CDF이며, 실행창에서는 관측값과 꼬리 부분을 함께 그립니다. 반복 수를 늘려도 표본의 대표성이나 교환 가능성 문제는 해결되지 않습니다.
 
-<Figure kind="ecdf" props={plots["permutation"]} caption="기본 순열 1,001회의 평균 차이 절댓값. 관측값보다 큰 쪽의 비율로 p값을 근사합니다." label="기본 순열 1,001회의 평균 차이 절댓값. 관측값보다 큰 쪽의 비율로 p값을 근사합니다." />
+<FlintChart spec={chart("permutation")} caption="기본 순열 1,001회의 평균 차이 절댓값. 관측값보다 큰 쪽의 비율로 p값을 근사합니다." label="기본 순열 1,001회의 평균 차이 절댓값. 관측값보다 큰 쪽의 비율로 p값을 근사합니다." />
 
 <CodePlayground title="Think Stats 9장 · 임신 기간 순열검정" code={codePermutation} language="python" timeout={60000} />
 
@@ -182,7 +182,7 @@ NSFG 자료에서 두 집단 표준편차의 차이는 약 0.18주입니다.
 
 <CodePlayground notebook="think-stats-09" title="셀 24" code={notebook.cells[24].code} language="python" timeout={60000} />
 
-<Figure kind="line" props={plots["chap09-058"]} caption="표준편차 차이 절댓값의 귀무분포 KDE. 관측값은 약 0.176주입니다." label="표준편차 차이 절댓값의 귀무분포 KDE. 관측값은 약 0.176주입니다." />
+<FlintChart spec={chart("chap09-058")} caption="표준편차 차이 절댓값의 귀무분포 KDE. 관측값은 약 0.176주입니다." label="표준편차 차이 절댓값의 귀무분포 KDE. 관측값은 약 0.176주입니다." />
 
 그 부분의 확률은 관측값 이상인 시뮬레이션 결과의 비율로 추정할 수 있습니다.
 
@@ -230,7 +230,7 @@ NSFG 자료의 상관은 약 0.07입니다.
 
 <CodePlayground notebook="think-stats-09" title="셀 33" code={notebook.cells[33].code} language="python" timeout={60000} />
 
-<Figure kind="line" props={plots["chap09-077"]} caption="짝을 섞어 만든 상관 절댓값의 KDE. 관측값 약 0.069는 오른쪽 끝에 있습니다." label="짝을 섞어 만든 상관 절댓값의 KDE. 관측값 약 0.069는 오른쪽 끝에 있습니다." />
+<FlintChart spec={chart("chap09-077")} caption="짝을 섞어 만든 상관 절댓값의 KDE. 관측값 약 0.069는 오른쪽 끝에 있습니다." label="짝을 섞어 만든 상관 절댓값의 KDE. 관측값 약 0.069는 오른쪽 끝에 있습니다." />
 
 관측 상관은 귀무분포의 아주 먼 꼬리에 있습니다. 원문에서는 시뮬레이션 중 관측값 이상인 상관이 한 번도 없어 계산 결과가 0입니다.
 
@@ -293,7 +293,7 @@ p값을 정성적으로 읽는 방법도 있습니다. 큰 값이면 귀무모�
 
 <CodePlayground notebook="think-stats-09" title="셀 46" code={notebook.cells[46].code} language="python" timeout={60000} />
 
-<Figure kind="line" props={plots["chap09-104"]} caption="공정한 주사위의 카이제곱 통계량 KDE. 관측값 11.6 오른쪽이 p값에 대응합니다." label="공정한 주사위의 카이제곱 통계량 KDE. 관측값 11.6 오른쪽이 p값에 대응합니다." />
+<FlintChart spec={chart("chap09-104")} caption="공정한 주사위의 카이제곱 통계량 KDE. 관측값 11.6 오른쪽이 p값에 대응합니다." label="공정한 주사위의 카이제곱 통계량 KDE. 관측값 11.6 오른쪽이 p값에 대응합니다." />
 
 이 꼬리 부분의 확률이 p값입니다.
 

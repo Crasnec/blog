@@ -1,7 +1,22 @@
-# Animated figures
+# Figures and Flint charts
 
-Canvas figures that draw themselves when they scroll into view. A post places
-one with `<Figure>`; the drawing lives in `kinds/<name>.ts`.
+Data and statistical charts use `<FlintChart>` backed by Microsoft's Flint
+(`flint-chart`) Vega-Lite compiler (`src/figures/flint/`). Specs are validated
+and compiled at Astro build time and rendered lazily on the client with the
+blog's active light/dark theme and Flint-interactive controls (brush zoom,
+crosshair inspection, click highlight, and legend toggle).
+
+```mdx
+import FlintChart from "#src/components/FlintChart.astro";
+
+<FlintChart
+    spec={chartSpec}
+    caption="Drag horizontally to zoom and double-click to reset."
+/>
+```
+
+Mechanism, algorithm, and explanatory diagrams use animated canvas figures via
+`<Figure>`; their drawing lives in `kinds/<name>.ts`.
 
 The example pages below are developer fixtures, excluded from the published
 blog. Start their server explicitly with
@@ -9,92 +24,32 @@ blog. Start their server explicitly with
 Use this fixture server for `figures:shot` and the browser regression suite.
 For figures in real articles, use the ordinary server without the override.
 
-```mdx
-import Figure from "#src/components/Figure.astro";
-
-<Figure
-    kind="line"
-    caption="p99 spikes after deployment and falls only after rollback."
-    props={{ series: [{ label: "p99", values: [180, 190, 640, 720, 300, 185] }] }}
-/>
-```
-
 Use `#src/` imports from any post directory; the path is always relative to `src/`.
 
-`src/fixtures/posts/build/animated-figures.mdx` introduces `line`,
-`distribution`, `flow`, `queue` and post-specific TSX compositions. Read it at `/posts/build/animated-figures/`.
-
-## Typed components for all 48 reusable kinds
+## Typed components for reusable diagram and mechanism kinds
 
 Import a named TSX component from `src/components/figures`. Every component
 accepts `props` with that kind's input type, plus `caption`, `label` and
-`height`. Inputs and their names live in `src/figures/inputs.ts`. For example:
+`height`. Inputs and their names live in `src/figures/inputs.ts`.
 
-```tsx
-import { Sort, Heatmap, Boxplot } from "#src/components/figures/index.tsx";
-
-<Sort props={{ algorithm: "merge", values: [-3, 2, 0, -1] }} />
-<Heatmap props={{ rows: ["A"], cols: ["x", "y"], values: [[4, 4]] }} />
-<Boxplot props={{ groups: [{ label: "A", values: [1, 2, 3, 8] }] }} />
-```
-
-The fourteen mechanism/data components are `Line`, `Distribution`, `Flow`,
-`Sequence`, `StateMachine`, `Sort`, `GridSearch`, `HashRing`, `Tree`, `Gantt`,
-`Heatmap`, `Memory`, `HexEditor` and `Queue`. The thirty statistical components use the
-PascalCase version of the kind name, with `ECDF`, `QQ`, `KDE`, `PP`, `ACF`,
-`PACF` and `ROC` capitalized. The index exports the full list. `<Figure>` is
-also available for newly added kinds and for old JSON shorthand inputs.
-
-The three basic chart components are `Bar`, `Pie` and `Area`. Bars support
-horizontal/vertical orientation and grouped, stacked and percentage modes.
-Pies include a donut variant. Areas use numeric x coordinates and support
-overlay, stacked and percentage modes. See
-[`charts/README.md`](charts/README.md) for contracts and conventions, and
-`/posts/build/basic-charts/` for working examples. Each basic chart includes
-a static, expandable data table, also available without JavaScript.
-
-For explanatory diagrams, start with `Scene`: 82 prepared visuals, five
-automatic layouts and semantic animation steps. It needs no coordinates or
-drawing callbacks. Read [`scene/README.md`](scene/README.md) and browse
-`/posts/build/scene-kit/` for the full visual catalog and copyable recipes.
-
-All demo posts now import their story figures from `_figures/*.tsx`; the MDX
-contains the surrounding prose. Repeated workloads such as the same maze,
-job list or allocation requests are defined once per post. Story components
-accept an optional full `props` replacement and caption/label/height overrides.
-They do not merge nested inputs. The statistical gallery's data is in
-`src/fixtures/posts/build/_figures/statistics-data.ts`, outside the library.
+The eleven mechanism/diagram components are `Flow`, `Sequence`, `StateMachine`,
+`Sort`, `GridSearch`, `HashRing`, `Tree`, `Gantt`, `Memory`, `HexEditor` and
+`Queue`, alongside `Scene` (82 prepared visuals, five automatic layouts and
+semantic animation steps; read [`scene/README.md`](scene/README.md)) and
+`FlintChart` for data/statistical charts.
 
 The boundaries are:
 
-- `src/figures/inputs.ts`: serializable author inputs.
+- `src/figures/flint/`: Flint theme mapping (`theme.ts`), statistical helpers
+  (`stats.ts`), build-time validation/compilation (`prepare.ts`), and the lazy
+  Vega-Lite interactive browser runtime (`runtime.ts`).
+- `src/figures/inputs.ts`: serializable author inputs for animated kinds.
 - `src/figures/models/`: sorting, grid search, trees, hash ownership,
   scheduling, allocation, threshold state transitions and queues, reusable
   without a DOM or canvas. `models/index.ts` exports their entry points.
 - `src/figures/generators.ts`: deterministic author-side sampling and
-  workload helpers. New examples pass the resulting arrays to components.
-- `src/figures/statistics/`: the statistical models and renderers, with no
-  example data. `kinds/` validates inputs and draws each kind's result.
-- `src/fixtures/posts/build/_figures/`: post data, captions and TSX composition.
-
-The old `count`/`seed`, generated tree values, distribution `generate`,
-`daily-peak` heatmap shorthand and `checkout` alias remain compatible. The
-traffic and checkout presets live under `presets/`; the typed components take
-explicit arrays and matrices. The `checkout` preset is the compatibility story.
-
-`/posts/build/figure-data-inputs/` demonstrates signed lines/distributions,
-signed and zero-only sorting, a constant matrix, actual key names and an
-unreachable maze. Numeric axes fit negative and constant data automatically.
-`Line` supports 1–8 series with 2–2000 values each; `Distribution` supports
-1–4 groups with 1–2000 samples each. Both limit magnitude to 1e12.
-Line endpoint value labels can be hidden with `showValues: false` when
-several curves end close together; this defaults to `true`. Their
-explicit axis bounds must be ordered; a line's bounds must enclose its data,
-while distribution values outside its bounds pile into the end bins. `Sort`
-accepts 2–40 values of magnitude at most 1e12, including ties and negatives;
-value labels are omitted when they cannot fit their slots. `HashRing` takes
-1–40 distinct nonempty key strings, at most 128 characters each. `GridSearch`
-shows a no-path result after exhausting the reachable cells when no path exists.
+  workload helpers.
+- `src/fixtures/posts/build/_figures/`: fixture post data, captions and TSX composition.
 
 ## Compose a post-specific figure in TSX
 
@@ -125,8 +80,6 @@ import WorkerQueues from "#src/fixtures/posts/build/_figures/WorkerQueues.tsx";
 <WorkerQueues />
 ```
 
-Use several `<Figure>` elements in one TSX component when one data set needs
-multiple views; `_figures/LatencyComparison.tsx` demonstrates ECDF and boxplot.
 Use `<SvgFigure>` and normal SVG elements when the drawing is unique to the
 post; `_figures/NormalCoverage.tsx` is a working example with computed density
 and probability. It needs no entry in `kinds/`.
@@ -141,16 +94,13 @@ guide](https://docs.astro.build/en/guides/framework-components/).
 
 ## Pick a kind first
 
-Most figures do not need new code. Try these first.
+Use `<FlintChart>` for data, statistical, regression, distribution, heatmap,
+interval, time-series and survival plots. For animated mechanism diagrams,
+check these ready-made `<Figure>` kinds before writing new canvas code:
 
 | Kind | Use it for | Loops |
 | --- | --- | --- |
-| `line` | a metric over time: traffic, latency, memory, an incident | no |
 | `scene` | prepared visuals with automatic layouts and checked animation steps | no |
-| `bar` | category comparisons: vertical/horizontal, grouped/stacked/100% | no |
-| `pie` | parts of a positive total, as a pie or donut | no |
-| `area` | numeric time series: overlay, stacked or percentage areas | no |
-| `distribution` | how values spread: response times, tails, p50 against p99 | no |
 | `flow` | where requests go: services, queues, caches, timeouts | yes |
 | `sequence` | messages between parties over time: handshakes, retries, lost packets, timeouts | no |
 | `state-machine` | a system moving between states on events: circuit breakers, connection or order lifecycles | no |
@@ -159,58 +109,29 @@ Most figures do not need new code. Try these first.
 | `hash-ring` | where keys land when servers change: consistent hashing against `hash % N` | no |
 | `tree` | a tree being built or searched, replayed from the real operation: BST insert and search, heap insert | no |
 | `gantt` | work laid out on a timeline, from a real scheduler: FCFS, SJF, round robin, several cores | no |
-| `heatmap` | a matrix of values revealed over time, with the hottest cells ranked: latency by day and hour | no |
 | `memory` | an allocator placing and freeing blocks, from a real run: first/best/worst/next fit, fragmentation | no |
 | `hex-editor` | selections and byte replacements in offset, hexadecimal and printable ASCII views of one buffer | no |
 | `queue` | the same arrival/service workload under dedicated and shared FCFS queues | no |
 | `checkout` | compatibility preset for old posts; new posts compose `queue` in TSX | no |
 
-Each kind above documents its props at the top of its file, and has a published
-demo post at `/posts/build/figure-<kind>/` (`queue`, `checkout` and the first three are
-in `/posts/build/animated-figures/`).
-
-Thirty statistical kinds are also available: scatter, boxplot, violin, ECDF,
-Q–Q, intervals, KDE, beeswarm, raincloud, boxen, ridgeline, P–P, hexbin,
-density contours, pairplot, jointplot, forest, funnel, Bland–Altman, mosaic,
-residuals, scale–location, influence, ACF, PACF, lag, Kaplan–Meier, ROC,
-precision–recall and calibration. Their exact `kind` names, input contracts,
-limits and statistical conventions are in
-[`statistics/README.md`](statistics/README.md). The fixture guide at
-`/posts/build/statistical-figures/` contains a working example of all thirty.
+Each kind above documents its props at the top of its file, and has a demo post
+at `/posts/build/figure-<kind>/` (`queue`, `checkout` and `flow` are in
+`/posts/build/animated-figures/`).
 
 Write a new kind only when the idea is a mechanism none of these can show,
 such as a queue building up, a traffic jam spreading back, or a retry storm.
 The kinds above are also worth reading for their shapes: a timeline down the
 page (`sequence`), boxes and curved arrows (`state-machine`), bars that move
 (`sort`), a square-celled board (`grid-search`), a circle (`hash-ring`), a
-tree (`tree`), a timeline (`gantt`), a colour ramp (`heatmap`) and a strip of
-blocks (`memory`).
-
-### `line`
-
-| Prop | Type | |
-| --- | --- | --- |
-| `series` | `{ label, values: number[], tone? }[]` | required. The first is `marker`, the rest `muted`, unless `tone` says otherwise |
-| `xLabels` | `string[]` | spread evenly under the axis, ends included |
-| `unit` | `string` | shown top left, e.g. `"RPS"` or `"p99 (ms)"` |
-| `yMin`, `yMax` | `number` | automatically enclose signed or constant data; explicit bounds must enclose all values |
-| `notes` | `{ at: index, text }[]` | a dashed line and label at `values[at]`, shown as the pen passes |
-
-### `distribution`
-
-| Prop | Type | |
-| --- | --- | --- |
-| `min`, `max` | `number` | default to the sample range including zero; out-of-range samples pile into the end bins |
-| `groups` | `{ label, samples?, generate?, outliers? }[]` | required. One panel each, side by side |
-| `generate` | `{ count, median, spread?, seed? }` | log-normal samples. `spread` 0.2 is tight, 0.6 is wide |
-| `outliers` | `number[]` | added on top of the samples, for a deliberate tail |
-| `markers` | `("p50" \| "p99" \| number)[]` | dashed percentile lines, drawn after the dots land |
-| `unit` | `string` | appended to axis values and markers |
-| `bins` | `number` | default 48 |
-
-The upper 5% of each group are drawn in the marker colour.
+tree (`tree`), a timeline (`gantt`) and a strip of blocks (`memory`).
 
 ### `flow`
+
+`playback: "stream"` is the default: every edge emits independent traffic.
+Use `playback: "trace"` for one request or a conceptual sequence. Trace edges
+must form one connected path in input order, with 1–16 edges and zero drops.
+One token moves through the path, pauses at intermediate nodes, and leaves
+the destination highlighted. Timings communicate traversal order.
 
 | Prop | Type | |
 | --- | --- | --- |

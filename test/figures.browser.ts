@@ -4,7 +4,6 @@ import { after, before, test } from "node:test";
 import { chromium, type Browser, type Page } from "playwright";
 
 import { isJsonObject, parseJson } from "#src/utils/json.ts";
-import { statisticsExamples } from "#src/fixtures/posts/build/_figures/statistics-data.ts";
 import { serveStaticSite } from "#root/test/helpers/static-site.ts";
 
 let browser: Browser | undefined;
@@ -90,7 +89,7 @@ void test("reduced motion holds the end frame and allows a manual replay", async
     await page.goto(new URL("/posts/build/animated-figures/", base).href, {
         waitUntil: "networkidle",
     });
-    const figure = page.locator(".figure.is-ready").first();
+    const figure = page.locator('.figure[data-figure="queue"].is-ready').first();
     await figure.scrollIntoViewIfNeeded();
     await page.evaluate(() => document.fonts.ready);
     const replay = figure.locator(".figure-replay");
@@ -100,7 +99,7 @@ void test("reduced motion holds the end frame and allows a manual replay", async
         .evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
     await replay.click();
     await page.waitForFunction((before) => {
-        const canvas = document.querySelector(".figure canvas");
+        const canvas = document.querySelector('.figure[data-figure="queue"] canvas');
         return canvas instanceof HTMLCanvasElement && canvas.toDataURL() !== before;
     }, still);
     await replay.waitFor({ state: "visible", timeout: 15_000 });
@@ -119,17 +118,10 @@ void test("a held reduced-motion figure updates its backing store after resizing
 
 void test("replaying and finishing preserve figure bounds with and without a caption", async () => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(new URL("/posts/build/statistical-figures/", base).href, {
+    await page.goto(new URL("/posts/build/figure-data-inputs/", base).href, {
         waitUntil: "networkidle",
     });
     await page.evaluate(() => document.fonts.ready);
-    assert.equal(
-        await page
-            .locator(".post-body section > p > code")
-            .filter({ hasText: /^kind=/u })
-            .count(),
-        0,
-    );
     const figure = page.locator(".figure.is-ready").first();
     const replay = figure.locator(".figure-replay");
     const measure = () =>
@@ -145,8 +137,7 @@ void test("replaying and finishing preserve figure bounds with and without a cap
             };
         });
     for (const caption of [true, false]) {
-        if (!caption)
-        {
+        if (!caption) {
             await figure.locator("figcaption span").evaluate((span) => {
                 span.remove();
             });
@@ -190,108 +181,6 @@ void test("a frozen figure recomputes its height when switching to phone width",
             el.width === Math.round(el.clientWidth * devicePixelRatio)
         );
     }, height);
-});
-
-void test("all 30 statistical figures animate, resize and repaint in dark mode", async () => {
-    await page.evaluate(() => { localStorage.setItem("theme", "light"); });
-    await page.addInitScript(
-        (kinds: string[]) => {
-            // Store the prototype method deliberately; the wrapper restores its receiver with
-            // .call.
-            // eslint-disable-next-line @typescript-eslint/unbound-method
-            const original = CanvasRenderingContext2D.prototype.fillText;
-            CanvasRenderingContext2D.prototype.fillText = function (value, x, y, maxWidth) {
-                const root = this.canvas.closest<HTMLElement>(".figure");
-                if (root && kinds.includes(root.dataset.figure ?? "")) {
-                    const metrics = this.measureText(value);
-                    const left =
-                        this.textAlign === "center"
-                            ? x - metrics.width / 2
-                            : this.textAlign === "right" || this.textAlign === "end"
-                                ? x - metrics.width
-                                : x;
-                    if (
-                        left < -1 ||
-                        left + metrics.width > this.canvas.clientWidth + 1 ||
-                        y - metrics.actualBoundingBoxAscent < -1 ||
-                        y + metrics.actualBoundingBoxDescent > this.canvas.clientHeight + 1
-                    ) {
-                        root.dataset.statisticsOverflow = `${value} at (${String(x)}, ${String(y)}) in ${String(this.canvas.clientWidth)} × ${String(this.canvas.clientHeight)}`;
-                    }
-                }
-                if (maxWidth === undefined) {
-                    original.call(this, value, x, y);
-                }
-                else {
-                    original.call(this, value, x, y, maxWidth);
-                }
-            };
-        },
-        statisticsExamples.map((e) => e.kind),
-    );
-    await page.setViewportSize({ width: 900, height: 1200 });
-    const load = async (at: number) => {
-        await page.goto(
-            new URL(`/posts/build/statistical-figures/?figure-at=${String(at)}`, base).href,
-            { waitUntil: "networkidle" },
-        );
-        await page.waitForFunction(
-            () => document.querySelectorAll(".figure.is-ready").length === 30,
-        );
-        await page.evaluate(() => document.fonts.ready);
-    };
-
-    const snapshots = () =>
-        page
-            .locator(".figure canvas")
-            .evaluateAll((canvases) =>
-                canvases.map((el) => (el instanceof HTMLCanvasElement ? el.toDataURL() : "")),
-            );
-    await load(0.15);
-    const early = await snapshots();
-    await load(1);
-    const finished = await snapshots();
-    assert.equal(finished.length, 30);
-    assert.ok(
-        finished.every((data, i) => data !== early[i]),
-        "every kind should change between the early and final frame",
-    );
-    const actualKinds = await page
-        .locator(".figure")
-        .evaluateAll((figures) => figures.map((el) => el.getAttribute("data-figure")).sort());
-    assert.deepEqual(actualKinds, statisticsExamples.map((e) => e.kind).sort());
-    for (const width of [390, 340]) {
-        await page.setViewportSize({ width, height: 844 });
-        await page.waitForFunction(() =>
-            [...document.querySelectorAll(".figure canvas")].every(
-                (el) =>
-                    el instanceof HTMLCanvasElement &&
-                    el.width === Math.round(el.clientWidth * devicePixelRatio),
-            ),
-        );
-        const overflow = await page
-            .locator(".figure[data-statistics-overflow]")
-            .evaluateAll((figures) =>
-                figures.map((el) => ({
-                    kind: el.getAttribute("data-figure"),
-                    text: el.getAttribute("data-statistics-overflow"),
-                })),
-            );
-        assert.deepEqual(overflow, [], "statistical labels must stay inside their canvases");
-    }
-    const light = await snapshots();
-    await page.evaluate(() => {
-        document.documentElement.classList.add("dark");
-    });
-    await page.waitForFunction((previous) => {
-        const canvas = document.querySelector(".figure canvas");
-        return canvas instanceof HTMLCanvasElement && canvas.toDataURL() !== previous;
-    }, light[0]);
-    const dark = await snapshots();
-    assert.ok(
-        dark.every((data, i) => data !== light[i]),
-        "every held statistical figure should repaint for dark mode",
-    );
 });
 
 void test("post-specific TSX figures render in MDX and reuse the canvas runtime", async () => {
@@ -356,7 +245,6 @@ void test("all remaining post examples use the shared runtime at desktop and pho
         ["hash-ring", 3],
         ["tree", 4],
         ["gantt", 3],
-        ["heatmap", 1],
         ["memory", 2],
     ] as const;
     for (const [name, count] of pages) {
@@ -386,7 +274,7 @@ void test("different domains reuse typed diagrams for signed, constant, named-ke
     await page.goto(new URL("/posts/build/figure-data-inputs/?figure-at=1", base).href, {
         waitUntil: "networkidle",
     });
-    await page.waitForFunction(() => document.querySelectorAll(".figure.is-ready").length === 7);
+    await page.waitForFunction(() => document.querySelectorAll(".figure.is-ready").length === 4);
     const input = await page.locator('.figure[data-figure="hash-ring"]').getAttribute("data-props");
     assert.ok(input);
     const parsed = parseJson(input);

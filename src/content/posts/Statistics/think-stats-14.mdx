@@ -13,8 +13,8 @@ series:
 import CodePlayground from '#src/components/CodePlayground.astro';
 import PythonNotebook from '#src/components/PythonNotebook.astro';
 import notebook from '#src/content/posts/Statistics/_notebooks/chap14.json';
-import Figure from '#src/components/Figure.astro';
-import plots from '#src/content/posts/Statistics/_figures/chapters-09-14.json';
+import FlintChart from '#src/components/FlintChart.astro';
+import { chart } from '#src/content/posts/Statistics/_figures/flint.ts';
 import codeQq from '#root/public/labs/think-stats/chap14-qq.py?raw';
 import codeDifference from '#root/public/labs/think-stats/chap14-difference.py?raw';
 import codeClt from '#root/public/labs/think-stats/chap14-clt.py?raw';
@@ -94,7 +94,7 @@ x축에는 대응하는 표준정규분포의 분위수를 놓습니다. `norm.p
 
 all, male, female 중 고르세요. 빈칸이면 체중이 알려진 아델리펭귄 151마리입니다. 아래 그림과 실행창은 같은 표본평균·표본 SD로 정규 기준을 맞춥니다. 원문의 표준정규 축을 체중 단위로 바꾸었으므로 좌표와 점 위치는 다르지만, 분위수의 굽음으로 정규 모양을 살피는 목적은 같습니다.
 
-<Figure kind="qq" props={plots["normalQQ"]} caption="아델리펭귄 체중의 정규 Q–Q 그림. 기준선은 검정 결과나 신뢰구간이 아닙니다." label="아델리펭귄 체중의 정규 Q–Q 그림. 기준선은 검정 결과나 신뢰구간이 아닙니다." />
+<FlintChart spec={chart("normalQQ")} caption="아델리펭귄 체중의 정규 Q–Q 그림. 기준선은 검정 결과나 신뢰구간이 아닙니다." label="아델리펭귄 체중의 정규 Q–Q 그림. 기준선은 검정 결과나 신뢰구간이 아닙니다." />
 
 <CodePlayground title="Think Stats 14장 · 정규 모양과 비교하기" code={codeQq} language="python" timeout={60000} />
 
@@ -232,7 +232,7 @@ $$\operatorname{Var}(\bar X)=\frac{\sigma^2}{n},\qquad \operatorname{SE}(\bar X)
 
 신뢰수준을 바꾸며 정규 근사·Welch t·부트스트랩 백분위 구간을 비교하세요. 성별이 알려진 암수 각 73마리를 사용합니다. 빈칸이면 90%입니다. 아래 세 구간은 같은 평균 차이에 대한 추정 불확실성이며 개별 펭귄 체중의 범위가 아닙니다.
 
-<Figure kind="interval" props={plots["difference"]} caption="암수 평균 체중 차이의 90% 구간 세 가지. 두 집단의 독립성과 유한한 분산을 가정합니다." label="암수 평균 체중 차이의 90% 구간 세 가지. 두 집단의 독립성과 유한한 분산을 가정합니다." />
+<FlintChart spec={chart("difference")} caption="암수 평균 체중 차이의 90% 구간 세 가지. 두 집단의 독립성과 유한한 분산을 가정합니다." label="암수 평균 체중 차이의 90% 구간 세 가지. 두 집단의 독립성과 유한한 분산을 가정합니다." />
 
 <CodePlayground title="Think Stats 14장 · 평균 차이의 구간 세 가지" code={codeDifference} language="python" timeout={60000} />
 
@@ -272,11 +272,11 @@ $$\frac{\sum_{i=1}^{n}X_i-n\mu}{\sigma\sqrt n}\ \xrightarrow{d}\ N(0,1)$$
 
 <CodePlayground notebook="think-stats-14" title="셀 45" code={notebook.cells[45].code} language="python" timeout={60000} />
 
-<Figure kind="qq" props={plots["chap14-102-1"]} caption="지수변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="지수변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
+<FlintChart spec={chart("chap14-102-1")} caption="지수변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="지수변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
 
-<Figure kind="qq" props={plots["chap14-102-10"]} caption="지수변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="지수변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
+<FlintChart spec={chart("chap14-102-10")} caption="지수변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="지수변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
 
-<Figure kind="qq" props={plots["chap14-102-100"]} caption="지수변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="지수변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
+<FlintChart spec={chart("chap14-102-100")} caption="지수변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="지수변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
 
 n=1에서는 지수분포라 직선이 아니지만, n=10에서는 정규에 가까워지고 n=100에서는 아주 비슷해집니다. 원래 분포의 치우침이 작으면 적은 n에서도 근사가 좋아질 수 있고, 크면 더 오래 걸립니다. 로그정규분포의 합을 보겠습니다.
 
@@ -286,11 +286,11 @@ n=1에서는 지수분포라 직선이 아니지만, n=10에서는 정규에 가
 
 <CodePlayground notebook="think-stats-14" title="셀 47" code={notebook.cells[47].code} language="python" timeout={60000} />
 
-<Figure kind="qq" props={plots["chap14-106-1"]} caption="로그정규변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="로그정규변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
+<FlintChart spec={chart("chap14-106-1")} caption="로그정규변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="로그정규변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
 
-<Figure kind="qq" props={plots["chap14-106-10"]} caption="로그정규변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="로그정규변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
+<FlintChart spec={chart("chap14-106-10")} caption="로그정규변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="로그정규변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
 
-<Figure kind="qq" props={plots["chap14-106-100"]} caption="로그정규변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="로그정규변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
+<FlintChart spec={chart("chap14-106-100")} caption="로그정규변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="로그정규변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
 
 n=1과 10에서는 정규 근사가 나쁘고, 100에서도 꼬리가 다릅니다. 로그정규분포는 평균·분산이 유한하므로 결국 수렴하지만, 치우침이 크면 실용적인 표본 크기로는 부족할 수 있습니다. 어떤 분포는 아예 이 정리의 조건을 만족하지 않습니다.
 
@@ -304,11 +304,11 @@ n=1과 10에서는 정규 근사가 나쁘고, 100에서도 꼬리가 다릅니�
 
 <CodePlayground notebook="think-stats-14" title="셀 49" code={notebook.cells[49].code} language="python" timeout={60000} />
 
-<Figure kind="qq" props={plots["chap14-111-1"]} caption="α=1 파레토변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="α=1 파레토변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
+<FlintChart spec={chart("chap14-111-1")} caption="α=1 파레토변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="α=1 파레토변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
 
-<Figure kind="qq" props={plots["chap14-111-10"]} caption="α=1 파레토변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="α=1 파레토변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
+<FlintChart spec={chart("chap14-111-10")} caption="α=1 파레토변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="α=1 파레토변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
 
-<Figure kind="qq" props={plots["chap14-111-100"]} caption="α=1 파레토변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="α=1 파레토변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
+<FlintChart spec={chart("chap14-111-100")} caption="α=1 파레토변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="α=1 파레토변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
 
 n=100이어도 합의 분포는 정규분포와 크게 다릅니다. 의존성도 문제가 됩니다. 다음에는 상관된 정규 시퀀스를 만든 뒤 지수 시퀀스로 바꾸는 `generate_expo_correlated`를 사용하겠습니다.
 
@@ -328,11 +328,11 @@ n=100이어도 합의 분포는 정규분포와 크게 다릅니다. 의존성�
 
 <CodePlayground notebook="think-stats-14" title="셀 53" code={notebook.cells[53].code} language="python" timeout={60000} />
 
-<Figure kind="qq" props={plots["chap14-120-1"]} caption="의존 지수변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="의존 지수변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
+<FlintChart spec={chart("chap14-120-1")} caption="의존 지수변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="의존 지수변수 1개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
 
-<Figure kind="qq" props={plots["chap14-120-10"]} caption="의존 지수변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="의존 지수변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
+<FlintChart spec={chart("chap14-120-10")} caption="의존 지수변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="의존 지수변수 10개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
 
-<Figure kind="qq" props={plots["chap14-120-100"]} caption="의존 지수변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="의존 지수변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
+<FlintChart spec={chart("chap14-120-100")} caption="의존 지수변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." label="의존 지수변수 100개 합의 정규 Q–Q 그림. 원문의 같은 합 1,001개를 사용하며 정규 기준 축을 합의 단위로 바꾸었습니다." />
 
 원문에서 ρ=0.8로 생성한 시퀀스는 강한 의존성을 가지며 수렴도 느립니다. 먼 시점들 사이의 의존성까지 강하게 남으면 보통의 정규 근사가 성립하지 않을 수도 있습니다.
 
@@ -342,11 +342,11 @@ n=100이어도 합의 분포는 정규분포와 크게 다릅니다. 의존성�
 
 분포와 표본 크기를 바꿔 보세요. 기본은 지수분포, n=10입니다. 매 실행에서 1,001개의 표본평균을 만듭니다. pareto는 α=1이라 유한한 모평균·모분산이 없고, correlated는 표본 안에 의존성을 넣어 독립 표본의 SE 공식을 그대로 쓸 수 없습니다.
 
-<Figure kind="qq" props={plots["clt1"]} caption="지수분포 n=1 표본평균 1,001개의 Q–Q 그림. 오른쪽 꼬리가 깁니다." label="지수분포 n=1 표본평균 1,001개의 Q–Q 그림. 오른쪽 꼬리가 깁니다." />
+<FlintChart spec={chart("clt1")} caption="지수분포 n=1 표본평균 1,001개의 Q–Q 그림. 오른쪽 꼬리가 깁니다." label="지수분포 n=1 표본평균 1,001개의 Q–Q 그림. 오른쪽 꼬리가 깁니다." />
 
-<Figure kind="qq" props={plots["clt10"]} caption="독립 지수변수 n=10의 표본평균. n=1보다 정규 모양에 가깝습니다." label="독립 지수변수 n=10의 표본평균. n=1보다 정규 모양에 가깝습니다." />
+<FlintChart spec={chart("clt10")} caption="독립 지수변수 n=10의 표본평균. n=1보다 정규 모양에 가깝습니다." label="독립 지수변수 n=10의 표본평균. n=1보다 정규 모양에 가깝습니다." />
 
-<Figure kind="qq" props={plots["clt100"]} caption="독립 지수변수 n=100의 표본평균. 기준 정규분포와 대체로 비슷합니다." label="독립 지수변수 n=100의 표본평균. 기준 정규분포와 대체로 비슷합니다." />
+<FlintChart spec={chart("clt100")} caption="독립 지수변수 n=100의 표본평균. 기준 정규분포와 대체로 비슷합니다." label="독립 지수변수 n=100의 표본평균. 기준 정규분포와 대체로 비슷합니다." />
 
 <CodePlayground title="Think Stats 14장 · 평균을 내면 언제 정규에 가까워질까" code={codeClt} language="python" timeout={60000} />
 
@@ -551,7 +551,7 @@ SciPy의 `chisquare`로도 구할 수 있습니다.
 
 시뮬레이션 횟수를 바꿔 보세요. 관측 통계량은 11.6, 근사 카이제곱분포의 자유도는 5이며 해석적 p값은 약 0.040699입니다. 모의실험 값은 난수 변동과 유한 표본의 이산성 때문에 조금 다릅니다. 근삿값이 모의실험 비율의 오차 범위에 꼭 들어가야 하는 것은 아닙니다.
 
-<Figure kind="line" props={plots["chi2"]} caption="자유도 5의 카이제곱 밀도. p값은 관측값 11.6 오른쪽의 면적입니다." label="자유도 5의 카이제곱 밀도. p값은 관측값 11.6 오른쪽의 면적입니다." />
+<FlintChart spec={chart("chi2")} caption="자유도 5의 카이제곱 밀도. p값은 관측값 11.6 오른쪽의 면적입니다." label="자유도 5의 카이제곱 밀도. p값은 관측값 11.6 오른쪽의 면적입니다." />
 
 <CodePlayground title="Think Stats 14장 · 시뮬레이션과 카이제곱 근사" code={codeChi2} language="python" timeout={60000} />
 

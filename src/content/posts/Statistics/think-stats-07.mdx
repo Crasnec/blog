@@ -13,8 +13,8 @@ series:
 import CodePlayground from '#src/components/CodePlayground.astro';
 import PythonNotebook from '#src/components/PythonNotebook.astro';
 import notebook from '#src/content/posts/Statistics/_notebooks/chap07.json';
-import Figure from '#src/components/Figure.astro';
-import plots from '#src/content/posts/Statistics/_figures/plots.json';
+import FlintChart from '#src/components/FlintChart.astro';
+import { chart } from '#src/content/posts/Statistics/_figures/flint.ts';
 import correlationCode from '#root/public/labs/think-stats/chap07-correlation.py?raw';
 import nonlinearCode from '#root/public/labs/think-stats/chap07-nonlinear.py?raw';
 import chapterCode from '#root/public/labs/think-stats/chap07-browser.py?raw';
@@ -148,13 +148,13 @@ NLSY 참가자 중 많은 사람이 9학년 때 피바디 개인성취검사(PIA
 
 <CodePlayground notebook="think-stats-07" title="셀 22" code={notebook.cells[22].code} language="python" timeout={60000} />
 
-<Figure kind="scatter" props={plots["chap07-050-0-0"]} caption="PIAT 수학과 SAT 수학 점수의 산점도. PIAT 점수가 높을수록 SAT 수학도 높은 경향이 있습니다." />
+<FlintChart spec={chart("chap07-050-0-0")} caption="PIAT 수학과 SAT 수학 점수의 산점도. PIAT 점수가 높을수록 SAT 수학도 높은 경향이 있습니다." />
 
 예상대로 PIAT를 잘 본 학생은 SAT 수학도 잘 볼 가능성이 높습니다. 수학 능력과 언어 능력이 관련 있다면 SAT 언어도 잘 볼 것으로 예상할 수 있습니다. 다음 그림은 PIAT와 SAT 언어 점수의 관계입니다.
 
 <CodePlayground notebook="think-stats-07" title="셀 23" code={notebook.cells[23].code} language="python" timeout={60000} />
 
-<Figure kind="scatter" props={plots["chap07-052-0-0"]} caption="PIAT 수학과 SAT 언어 점수의 산점도. 양의 관계가 있지만 SAT 수학보다 점들이 더 퍼져 있습니다." />
+<FlintChart spec={chart("chap07-052-0-0")} caption="PIAT 수학과 SAT 언어 점수의 산점도. 양의 관계가 있지만 SAT 수학보다 점들이 더 퍼져 있습니다." />
 
 PIAT 점수가 높은 학생은 SAT 언어 점수도 평균적으로 높습니다.
 
@@ -234,13 +234,13 @@ SAT 수학 점수도 표준화하겠습니다.
 
 <CodePlayground notebook="think-stats-07" title="셀 35" code={notebook.cells[35].code} language="python" timeout={60000} />
 
-<Figure kind="scatter" props={plots["chap07-077-0-0"]} caption="ρ=0. 선형 관계가 강할수록 점들이 직선에 모입니다." />
+<FlintChart spec={chart("chap07-077-0-0")} caption="ρ=0. 선형 관계가 강할수록 점들이 직선에 모입니다." />
 
-<Figure kind="scatter" props={plots["chap07-077-0-1"]} caption="ρ=0.3. 선형 관계가 강할수록 점들이 직선에 모입니다." />
+<FlintChart spec={chart("chap07-077-0-1")} caption="ρ=0.3. 선형 관계가 강할수록 점들이 직선에 모입니다." />
 
-<Figure kind="scatter" props={plots["chap07-077-0-2"]} caption="ρ=0.7. 선형 관계가 강할수록 점들이 직선에 모입니다." />
+<FlintChart spec={chart("chap07-077-0-2")} caption="ρ=0.7. 선형 관계가 강할수록 점들이 직선에 모입니다." />
 
-<Figure kind="scatter" props={plots["chap07-077-0-3"]} caption="ρ=0.99. 선형 관계가 강할수록 점들이 직선에 모입니다." />
+<FlintChart spec={chart("chap07-077-0-3")} caption="ρ=0.99. 선형 관계가 강할수록 점들이 직선에 모입니다." />
 
 그리스 문자 ρ는 영어로 “rho”라고 쓰고 “로”라고 읽으며, 관례적으로 상관계수를 나타내는 기호입니다.
 
@@ -248,13 +248,13 @@ SAT 수학 점수도 표준화하겠습니다.
 
 <CodePlayground notebook="think-stats-07" title="셀 36" code={notebook.cells[36].code} language="python" timeout={60000} />
 
-<Figure kind="scatter" props={plots["chap07-079-0-0"]} caption="ρ=-0.1. 선형 관계가 강할수록 점들이 직선에 모입니다." />
+<FlintChart spec={chart("chap07-079-0-0")} caption="ρ=-0.1. 선형 관계가 강할수록 점들이 직선에 모입니다." />
 
-<Figure kind="scatter" props={plots["chap07-079-0-1"]} caption="ρ=-0.3. 선형 관계가 강할수록 점들이 직선에 모입니다." />
+<FlintChart spec={chart("chap07-079-0-1")} caption="ρ=-0.3. 선형 관계가 강할수록 점들이 직선에 모입니다." />
 
-<Figure kind="scatter" props={plots["chap07-079-0-2"]} caption="ρ=-0.7. 선형 관계가 강할수록 점들이 직선에 모입니다." />
+<FlintChart spec={chart("chap07-079-0-2")} caption="ρ=-0.7. 선형 관계가 강할수록 점들이 직선에 모입니다." />
 
-<Figure kind="scatter" props={plots["chap07-079-0-3"]} caption="ρ=-0.99. 선형 관계가 강할수록 점들이 직선에 모입니다." />
+<FlintChart spec={chart("chap07-079-0-3")} caption="ρ=-0.99. 선형 관계가 강할수록 점들이 직선에 모입니다." />
 
 상관계수는 언제나 -1과 1 사이입니다. 두 변수가 독립이라면 상관은 0입니다. 하지만 상관이 0이라고 해서 관계가 없다는 뜻은 아닙니다.
 
@@ -262,11 +262,11 @@ SAT 수학 점수도 표준화하겠습니다.
 
 <CodePlayground notebook="think-stats-07" title="셀 37" code={notebook.cells[37].code} language="python" timeout={60000} />
 
-<Figure kind="scatter" props={plots["chap07-081-0-0"]} caption="절댓값 관계. 관계가 분명해도 피어슨 상관은 0에 가까울 수 있습니다." />
+<FlintChart spec={chart("chap07-081-0-0")} caption="절댓값 관계. 관계가 분명해도 피어슨 상관은 0에 가까울 수 있습니다." />
 
-<Figure kind="scatter" props={plots["chap07-081-0-1"]} caption="제곱 관계. 관계가 분명해도 피어슨 상관은 0에 가까울 수 있습니다." />
+<FlintChart spec={chart("chap07-081-0-1")} caption="제곱 관계. 관계가 분명해도 피어슨 상관은 0에 가까울 수 있습니다." />
 
-<Figure kind="scatter" props={plots["chap07-081-0-2"]} caption="사인 관계. 관계가 분명해도 피어슨 상관은 0에 가까울 수 있습니다." />
+<FlintChart spec={chart("chap07-081-0-2")} caption="사인 관계. 관계가 분명해도 피어슨 상관은 0에 가까울 수 있습니다." />
 
 상관은 변수 사이의 선형 관계가 얼마나 강한지를 수치로 나타냅니다. 비선형 관계에서는 상관계수가 오해를 부를 수 있습니다. 상관이 0에 가깝다고 해서 관계가 없는 것은 아닙니다.
 

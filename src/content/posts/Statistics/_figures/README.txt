@@ -1,7 +1,9 @@
 # Think Stats figures
 
-The posts reuse `Figure.astro` and its existing kinds. There is no separate
-statistics renderer or client application in this directory.
+The posts render data charts through `FlintChart.astro` using Flint
+(`flint-chart`) Vega-Lite specs compiled in `flint.ts`. `plots.json` and
+`chapters-09-14.json` keep the pinned serializable book data that `flint.ts`
+transforms into Flint specs with interactive controls.
 
 `plots.json` contains serializable author data. Keys beginning with `chap`
 identify chapter, zero-based notebook cell index, output index, and (for

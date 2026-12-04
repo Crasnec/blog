@@ -92,29 +92,32 @@ remain separate from the UI and from highlighting.
 Changing a contract requires checking the producer and consumer, including stop,
 empty output, input prompts, notebook reuse and page navigation.
 
-## Figures
+## Figures and Flint charts
 
 Author-facing imports stay stable: `components/Figure.astro`, `components/Figure`,
-`components/figures`, `figures/kit.ts` and `figures/generators.ts`.
+`components/FlintChart.astro`, `components/FlintChart`, `components/figures`,
+`figures/kit.ts` and `figures/generators.ts`.
+
+Data and statistical charts use `<FlintChart>` (`src/figures/flint/`), which
+validates and compiles Flint (`flint-chart`) specifications against Vega-Lite at
+build time and mounts interactive surfaces lazily on the client using the blog's
+active light/dark palette tokens.
 
 `figures/kit.ts` re-exports small `core/` modules for definitions, timing, data,
 geometry, drawing, text, palettes and decoding. None depends on the runtime,
-components, individual figure kinds or post data. A figure draws the entire frame
-from time and explicit inputs; sampling uses a seed so seeking is deterministic.
+components, individual figure kinds or post data. Animated diagram and mechanism
+figures draw the entire frame from time and explicit inputs; sampling uses a
+seed so seeking is deterministic.
 
 `figures/runtime.ts` owns lazy kind loading, canvas sizing, animation, visibility,
-replay and theme changes. `kinds/` decodes and draws individual figure types;
-`models/` and `statistics/` contain the reusable computations.
+replay and theme changes. `kinds/` decodes and draws individual diagram/mechanism
+figure types; `models/` contains the reusable simulations.
 
 The Scene kit separates `types.ts`, `decode.ts`, `layout.ts`, `timeline.ts` and the
-prepared `symbols.ts` catalog. `scene/model.ts` remains the stable entry. Charts
-similarly separate validation, data types and numeric geometry behind
-`charts/model.ts`. Renderers use these results for both drawing and static data
-tables; they must not independently recompute an incompatible value.
+prepared `symbols.ts` catalog. `scene/model.ts` remains the stable entry.
 
 Example datasets and narratives belong beside their MDX posts, not in the library.
-See [the figure guide](../src/figures/README.md), [Scene recipes](../src/figures/scene/README.md)
-and [chart conventions](../src/figures/charts/README.md).
+See [the figure guide](../src/figures/README.md) and [Scene recipes](../src/figures/scene/README.md).
 
 ## Styles
 
@@ -133,8 +136,7 @@ starting a server:
 npm run test:search:browser
 npm run test:contents:browser
 FIGURES_DIST=/path/to/template/dist npm run test:figures:browser
-FIGURES_DIST=/path/to/template/dist FIGURES_OUT=/tmp/figure-shots \
-    node --test test/basic-charts.browser.ts
+FLINT_DIST=dist npm run test:flint:browser
 PLAYGROUND_DIST=/path/to/template/dist npm run test:playground:browser
 SERIES_DIST=dist npm run test:series:browser
 ```

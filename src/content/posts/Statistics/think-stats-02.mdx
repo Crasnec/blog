@@ -13,8 +13,8 @@ series:
 import CodePlayground from '#src/components/CodePlayground.astro';
 import PythonNotebook from '#src/components/PythonNotebook.astro';
 import notebook from '#src/content/posts/Statistics/_notebooks/chap02.json';
-import Figure from '#src/components/Figure.astro';
-import plots from '#src/content/posts/Statistics/_figures/plots.json';
+import FlintChart from '#src/components/FlintChart.astro';
+import { chart } from '#src/content/posts/Statistics/_figures/flint.ts';
 import frequencyCode from '#root/public/labs/think-stats/chap02-frequency.py?raw';
 import spreadCode from '#root/public/labs/think-stats/chap02-spread.py?raw';
 import chapterCode from '#root/public/labs/think-stats/chap02-browser.py?raw';
@@ -56,7 +56,7 @@ Allen B. Downey의 《Think Stats》 3판, 2장 「Distributions」의 한국어
 
 아래 그림은 같은 자료를 관측값 하나당 점 하나로 쌓아 보여 줍니다.
 
-<Figure kind="distribution" height={140} props={plots["frequency"]} caption="다섯 관측값의 도수입니다. 2의 도수는 2이고, 1·3·5의 도수는 각각 1입니다." />
+<FlintChart spec={chart("frequency")} caption="다섯 관측값의 도수입니다. 2의 도수는 2이고, 1·3·5의 도수는 각각 1입니다." />
 
 `FreqTab`은 pandas `Series`이므로 대괄호 연산자로 어떤 값의 도수를 조회할 수 있습니다.
 
@@ -223,7 +223,7 @@ NSFG에서 나이는 연과 월 단위로 기록되므로, 앞서 본 분포들�
 
 기본값에서 A와 B의 평균·중앙값은 모두 2입니다. 표준편차는 A가 0, B가 약 1.414입니다. 퍼짐 배수만 바꾸어 비교해 보세요.
 
-<Figure kind="boxplot" props={plots["spread"]} caption="A=[2,2,2,2,2], B=[0,1,2,3,4]. 평균은 같아도 퍼짐은 다릅니다." />
+<FlintChart spec={chart("spread")} caption="A=[2,2,2,2,2], B=[0,1,2,3,4]. 평균은 같아도 퍼짐은 다릅니다." />
 
 <CodePlayground title="2장 · 같은 평균, 다른 퍼짐" code={spreadCode} language="python" timeout={60000} />
 

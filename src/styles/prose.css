@@ -335,6 +335,82 @@
     border-color: var(--marker-line);
 }
 
+/* — Flint interactive charts ——————————————————— */
+
+.flint-figure .flint-stage {
+    width: 100%;
+    min-height: var(--figure-height, 260px);
+    overflow-x: auto;
+    overflow-y: visible;
+}
+
+.flint-figure.is-ready .flint-stage {
+    min-height: 0;
+}
+
+.flint-figure .flint-host {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+}
+
+.flint-figure .flint-stage svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.flint-caption-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.flint-hint {
+    font-size: var(--step--2);
+    color: var(--ink-faint);
+    letter-spacing: 0;
+}
+
+.flint-reset {
+    flex: none;
+    margin-left: auto;
+    border: 1px solid var(--rule);
+}
+
+.flint-reset[hidden] {
+    display: inline-flex;
+    visibility: hidden;
+}
+
+.flint-reset:hover {
+    border-color: var(--marker-line);
+}
+
+#vg-tooltip-element.vg-tooltip {
+    background: var(--paper-raised);
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-2);
+    box-shadow: var(--shadow-menu);
+    font-family: var(--font-sans);
+    font-size: var(--step--2);
+    padding: 0.45rem 0.65rem;
+}
+
+#vg-tooltip-element.vg-tooltip table td.key {
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    padding-right: 0.6rem;
+}
+
+#vg-tooltip-element.vg-tooltip table td.value {
+    color: var(--ink-strong);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
 .figure-data {
     margin-top: 0.75rem;
     color: var(--ink-muted);
@@ -362,7 +438,8 @@
         gap: var(--space-2);
     }
 
-    .figure-replay {
+    .figure-replay,
+    .flint-reset {
         align-self: flex-end;
     }
 }

@@ -19,6 +19,10 @@ The site includes:
 
 The published collection contains the fourteen-chapter [Think Stats series](https://crasnec.github.io/categories/statistics/).
 Its sources, notebook data and figure data live in `src/content/posts/Statistics/`.
+The backend engineering curriculum and first article live in `src/content/posts/Backend/`,
+with article-specific TSX figures in `_figures/`. The downloadable request-journey
+server is `public/labs/backend/request-server.mjs`; it uses only Node.js built-ins
+and listens on loopback. The curriculum distinguishes written articles from planned topics.
 
 Runtime and figure demonstrations live in `src/fixtures/posts/build/`, outside
 the published collection. To serve these examples for browser regression tests,
@@ -344,7 +348,8 @@ a figure without watching it.
 For coordinate-free diagrams, use the [Scene authoring kit](src/figures/scene/README.md):
 82 prepared visuals, automatic layouts and checked animation steps. The visual
 catalog is at `/posts/build/scene-kit/` in the developer fixture build. For
-numerical comparisons, use [basic charts](src/figures/charts/README.md).
+data and statistical charts, use `<FlintChart>` backed by Microsoft's Flint
+Vega-Lite renderer (see [`src/figures/README.md`](src/figures/README.md)).
 
 Editable code uses `<CodePlayground language="python" code={source} />` in MDX.
 JavaScript, TypeScript and Python run in browser Workers, with output, Stop and

@@ -13,8 +13,8 @@ series:
 import CodePlayground from '#src/components/CodePlayground.astro';
 import PythonNotebook from '#src/components/PythonNotebook.astro';
 import notebook from '#src/content/posts/Statistics/_notebooks/chap13.json';
-import Figure from '#src/components/Figure.astro';
-import plots from '#src/content/posts/Statistics/_figures/chapters-09-14.json';
+import FlintChart from '#src/components/FlintChart.astro';
+import { chart } from '#src/content/posts/Statistics/_figures/flint.ts';
 import codeBulbs from '#root/public/labs/think-stats/chap13-bulbs.py?raw';
 import codeMarriage from '#root/public/labs/think-stats/chap13-marriage.py?raw';
 import codeRemaining from '#root/public/labs/think-stats/chap13-remaining.py?raw';
@@ -104,7 +104,7 @@ CDF와 생존함수를 함께 그리면 모든 시각에서 두 값의 합이 1�
 
 전구 50개의 관측 종료 시간을 입력하세요. 빈칸이면 1,700시간입니다. 그때까지 고장 나지 않은 전구를 실패로 세거나 아예 빼면 생존확률을 잘못 계산합니다. 기본값에서 1,656시간 이후 생존확률은 0.22입니다. 띠는 독립 관측과 비정보적 중도절단을 가정한 점별 95% Greenwood log-log 구간입니다.
 
-<Figure kind="kaplan-meier" props={plots["bulbs"]} caption="1,700시간에 관측을 끝낸 전구 자료의 Kaplan–Meier 생존곡선. 중도절단 자체는 생존확률을 떨어뜨리지 않습니다." label="1,700시간에 관측을 끝낸 전구 자료의 Kaplan–Meier 생존곡선. 중도절단 자체는 생존확률을 떨어뜨리지 않습니다." />
+<FlintChart spec={chart("bulbs")} caption="1,700시간에 관측을 끝낸 전구 자료의 Kaplan–Meier 생존곡선. 중도절단 자체는 생존확률을 떨어뜨리지 않습니다." label="1,700시간에 관측을 끝낸 전구 자료의 Kaplan–Meier 생존곡선. 중도절단 자체는 생존확률을 떨어뜨리지 않습니다." />
 
 <CodePlayground title="Think Stats 13장 · 관측을 일찍 끝내면" code={codeBulbs} language="python" timeout={60000} />
 
@@ -290,7 +290,7 @@ CSV를 읽습니다.
 
 출생 코호트를 고르세요. 빈칸이면 1960년대생입니다. 조사 주기마다 표집 가중치를 이용해 재표집하고, 미혼자의 면접 당시 나이는 중도절단으로 처리합니다. 아래 고정 그림은 15~35세의 월별 평가값을 연결했으며 실행창은 사건 시점의 계단을 그립니다. 기본 Greenwood 구간은 복합표본 설계의 불확실성을 표현하지 못하므로 표시하지 않습니다.
 
-<Figure kind="line" props={plots["marriage"]} caption="1960년대생의 미혼 생존확률: 무보정과 조사 주기별 가중 재표집 비교. 35세까지 표시하며 평생 미혼 비율을 뜻하지 않습니다." label="1960년대생의 미혼 생존확률: 무보정과 조사 주기별 가중 재표집 비교. 35세까지 표시하며 평생 미혼 비율을 뜻하지 않습니다." />
+<FlintChart spec={chart("marriage")} caption="1960년대생의 미혼 생존확률: 무보정과 조사 주기별 가중 재표집 비교. 35세까지 표시하며 평생 미혼 비율을 뜻하지 않습니다." label="1960년대생의 미혼 생존확률: 무보정과 조사 주기별 가중 재표집 비교. 35세까지 표시하며 평생 미혼 비율을 뜻하지 않습니다." />
 
 <CodePlayground title="Think Stats 13장 · 미혼인 사람도 자료에 포함하기" code={codeMarriage} language="python" timeout={60000} />
 
@@ -418,7 +418,7 @@ Python의 `lifelines` 패키지에는 카플란–마이어 추정 등 생존분
 
 현재 임신 주를 36~43 중 고르세요. 각 t에서 임신 기간 T≥t인 기록만 남겨 T−t의 가중평균을 구합니다. 원문의 가중 재표집 대신 표집 가중치로 평균을 직접 계산하므로 숫자는 조금 다를 수 있습니다. 주마다 조건에 들어가는 사례가 달라져 곡선이 반드시 감소하지는 않습니다.
 
-<Figure kind="line" props={plots["remaining"]} caption="36~43주 시작 시점별 가중 조건부 평균 잔여시간. 개인의 분만 시점 예측은 아닙니다." label="36~43주 시작 시점별 가중 조건부 평균 잔여시간. 개인의 분만 시점 예측은 아닙니다." />
+<FlintChart spec={chart("remaining")} caption="36~43주 시작 시점별 가중 조건부 평균 잔여시간. 개인의 분만 시점 예측은 아닙니다." label="36~43주 시작 시점별 가중 조건부 평균 잔여시간. 개인의 분만 시점 예측은 아닙니다." />
 
 <CodePlayground title="Think Stats 13장 · 이미 기다린 뒤의 남은 시간" code={codeRemaining} language="python" timeout={60000} />
 

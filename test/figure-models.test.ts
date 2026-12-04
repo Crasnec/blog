@@ -7,10 +7,7 @@ import {
     planHashing,
     runMachine,
 } from "#src/figures/models/index.ts";
-import line from "#src/figures/kinds/line.ts";
-import distribution from "#src/figures/kinds/distribution.ts";
 import sort from "#src/figures/kinds/sort.ts";
-import heatmap from "#src/figures/kinds/heatmap.ts";
 import hashRing from "#src/figures/kinds/hash-ring.ts";
 import { numberSamples, lognormalSamples } from "#src/figures/generators.ts";
 
@@ -78,8 +75,7 @@ void test("real key names determine ownership and only the new ring server takes
                 (key) => key.before >= 0 && key.before < 2 && key.after >= 0 && key.after < 3,
             ),
         );
-        if (scheme === "ring")
-        {
+        if (scheme === "ring") {
             assert.ok(
                 plan.keys.filter((key) => key.before !== key.after).every((key) => key.after === 2),
             );
@@ -100,31 +96,15 @@ void test("real key names determine ownership and only the new ring server takes
     );
 });
 
-void test("common numeric diagrams accept signed and constant data and reject invalid bounds", () => {
+void test("sorting accepts signed and constant workloads", () => {
     for (const values of [
         [-4, 2, 0],
         [-3, -3],
         [0, 0],
         [1e-8, -1e-8],
     ]) {
-        assert.doesNotThrow(() => line.bind({ series: [{ values }] }));
-        assert.doesNotThrow(() =>
-            distribution.bind({ groups: [{ label: "sample", samples: values }] }),
-        );
         assert.doesNotThrow(() => sort.bind({ algorithm: "quick", values }));
     }
-    assert.doesNotThrow(() =>
-        heatmap.bind({ rows: ["any"], cols: ["a", "b"], values: [[-2, -2]] }),
-    );
-    assert.throws(() => line.bind({ series: [{ values: [-1, 2] }], yMin: 0 }), /enclose/u);
-    assert.throws(
-        () => distribution.bind({ groups: [{ samples: [1, 2] }], min: 2, max: 1 }),
-        /max.*min/u,
-    );
-    assert.throws(
-        () => distribution.bind({ groups: [{ samples: [1, 2] }], markers: [101] }),
-        /percentile/u,
-    );
 });
 
 void test("author-side sampling is reproducible and validates non-finite workloads", () => {
