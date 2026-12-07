@@ -81,7 +81,9 @@ void test("all template Flint charts render cleanly across light, dark, and mobi
                 const rect = el.querySelector(".flint-stage svg.marks")?.getBoundingClientRect();
                 return { w: rect?.width ?? 0, h: rect?.height ?? 0 };
             }),
-            hints: figs.map((el) => el.querySelector(".flint-hint")?.textContent.trim() ?? ""),
+            hints: figs.map(
+                (el) => el.querySelector(".flint-stage")?.getAttribute("title")?.trim() ?? "",
+            ),
             overflow: document.documentElement.scrollWidth > window.innerWidth,
         };
     });

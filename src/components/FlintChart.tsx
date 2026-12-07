@@ -29,7 +29,12 @@ export default function FlintChart(input: FlintChartProps) {
             data-fixed-height={model.fixedHeight ? "" : undefined}
             style={style}
         >
-            <div className="flint-stage" role="img" aria-label={model.description} />
+            <div
+                className="flint-stage"
+                role="img"
+                aria-label={model.description}
+                title={model.hint}
+            />
             <script
                 type="application/json"
                 className="flint-spec"
@@ -37,10 +42,7 @@ export default function FlintChart(input: FlintChartProps) {
             />
             {(Boolean(input.caption) || model.hasInteractive) && (
                 <figcaption>
-                    <div className="flint-caption-text">
-                        {input.caption && <span>{input.caption}</span>}
-                        {model.hint && <span className="flint-hint">{model.hint}</span>}
-                    </div>
+                    {input.caption && <span>{input.caption}</span>}
                     {model.hasInteractive && (
                         <button className="flint-reset btn" type="button" hidden>
                             {t("figure.reset")}

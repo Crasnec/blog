@@ -3,7 +3,7 @@
  * Shared between Astro build-time validation and the browser runtime so every
  * chart matches `swiss`, `graphite`, or `slate` in both colour schemes.
  */
-import type { ThemeSpec } from "flint-chart/core";
+import type { ChartUpdate, ThemeSpec } from "flint-chart/core";
 
 export interface FlintPalette {
     bg: string;
@@ -73,23 +73,38 @@ export const DEFAULT_LIGHT_PALETTE: FlintPalette = {
 };
 
 export function buildFlintTheme(palette: FlintPalette): ThemeSpec {
-    const grid = mixHex(palette.bg, palette.ink, palette.dark ? 0.16 : 0.11);
-    const axis = mixHex(palette.bg, palette.ink, palette.dark ? 0.56 : 0.62);
-    const rule = mixHex(palette.bg, palette.ink, palette.dark ? 0.3 : 0.24);
-    const connector = mixHex(palette.bg, palette.ink, palette.dark ? 0.56 : 0.48);
-    const zero = mixHex(palette.bg, palette.ink, palette.dark ? 0.5 : 0.45);
-    const secondary = mixHex(palette.bg, palette.ink, palette.dark ? 0.72 : 0.65);
+    const grid = mixHex(palette.bg, palette.ink, palette.dark ? 0.11 : 0.08);
+    const axis = mixHex(palette.bg, palette.ink, palette.dark ? 0.28 : 0.24);
+    const rule = mixHex(palette.bg, palette.ink, palette.dark ? 0.28 : 0.22);
+    const connector = mixHex(palette.bg, palette.ink, palette.dark ? 0.44 : 0.4);
+    const zero = mixHex(palette.bg, palette.ink, palette.dark ? 0.36 : 0.34);
+    const secondary = mixHex(palette.bg, palette.ink, palette.dark ? 0.56 : 0.52);
 
+    // Match the blog's editorial restraint: one signal marker plus graduated ink neutrals.
     const categorical = palette.dark
-        ? [palette.accent, palette.ink, "#60a5fa", "#34d399", "#fbbf24", "#c084fc"]
-        : [palette.accent, palette.ink, "#0067a5", "#1f7a5c", "#a36a00", "#6b4c9a"];
+        ? [
+            palette.accent,
+            mixHex(palette.bg, palette.ink, 0.86),
+            mixHex(palette.bg, palette.ink, 0.52),
+            mixHex(palette.bg, palette.ink, 0.34),
+            "#d4a853",
+            "#7d9ab3",
+        ]
+        : [
+            palette.accent,
+            mixHex(palette.bg, palette.ink, 0.82),
+            mixHex(palette.bg, palette.ink, 0.48),
+            mixHex(palette.bg, palette.ink, 0.3),
+            "#9a6b2f",
+            "#4a6478",
+        ];
 
     const sequentialStops = palette.dark
         ? [
-            mixHex(palette.bg, palette.accent, 0.16),
-            mixHex(palette.bg, palette.accent, 0.36),
-            mixHex(palette.bg, palette.accent, 0.58),
-            mixHex(palette.bg, palette.accent, 0.8),
+            mixHex(palette.bg, palette.accent, 0.14),
+            mixHex(palette.bg, palette.accent, 0.34),
+            mixHex(palette.bg, palette.accent, 0.56),
+            mixHex(palette.bg, palette.accent, 0.78),
             palette.accent,
         ]
         : [
@@ -100,7 +115,7 @@ export function buildFlintTheme(palette: FlintPalette): ThemeSpec {
             palette.accent,
         ];
 
-    const cool = palette.dark ? "#60a5fa" : "#0067a5";
+    const cool = palette.dark ? "#7d9ab3" : "#4a6478";
     const neutral = mixHex(palette.bg, palette.ink, palette.dark ? 0.22 : 0.12);
 
     return {
@@ -131,8 +146,8 @@ export function buildFlintTheme(palette: FlintPalette): ThemeSpec {
                 categoricalExtended: [
                     ...categorical,
                     ...(palette.dark
-                        ? ["#f472b6", "#2dd4bf", "#a3e635", "#94a3b8"]
-                        : ["#b5195f", "#1f8a8a", "#658a1f", "#5a6b78"]),
+                        ? ["#c48a9c", "#6ea89b", "#9ca86e", "#8f99a3"]
+                        : ["#8a4d60", "#3d7066", "#66703d", "#5c6670"]),
                 ],
                 sequential: {
                     stops: sequentialStops,
@@ -166,13 +181,14 @@ export function buildFlintTheme(palette: FlintPalette): ThemeSpec {
             minSize: 10,
             headline: {
                 family: palette.sans,
-                size: 13,
-                weight: 600,
+                size: 12,
+                weight: 500,
                 color: palette.ink,
             },
             deck: {
                 family: palette.sans,
                 size: 11,
+                weight: 400,
                 color: palette.inkMuted,
             },
             axisLabel: {
@@ -183,40 +199,52 @@ export function buildFlintTheme(palette: FlintPalette): ThemeSpec {
             axisTitle: {
                 family: palette.sans,
                 size: 11,
-                weight: 600,
-                color: palette.ink,
+                weight: 400,
+                color: palette.inkMuted,
             },
             keyLabel: {
                 family: palette.sans,
                 size: 11,
-                color: palette.ink,
+                color: palette.inkMuted,
             },
             keyTitle: {
                 family: palette.sans,
                 size: 11,
-                weight: 600,
+                weight: 400,
                 color: palette.inkMuted,
             },
             annotation: {
                 family: palette.sans,
                 size: 11,
-                weight: 600,
+                weight: 500,
                 color: palette.ink,
             },
         },
         structure: {
             axis: {
                 categorical: {
+                    line: "omit",
+                    ticks: "omit",
+                    labelGap: 8,
+                },
+                measure: {
+                    line: "omit",
+                    ticks: "omit",
+                    labelGap: 8,
+                    tickDensity: "sparse",
+                },
+                x: {
                     line: "full",
                     lineWeight: 1,
                     ticks: "omit",
+                    labelGap: 8,
+                    tickDensity: "sparse",
                 },
-                measure: {
-                    line: "full",
-                    lineWeight: 1,
-                    ticks: "full",
-                    tickLength: "short",
-                    tickDirection: "outward",
+                y: {
+                    line: "omit",
+                    ticks: "omit",
+                    labelGap: 8,
+                    tickDensity: "sparse",
                 },
             },
             grid: {
@@ -224,37 +252,37 @@ export function buildFlintTheme(palette: FlintPalette): ThemeSpec {
                 category: "omit",
                 style: "solid",
                 weight: 1,
-                zero: "full",
+                zero: "quiet",
             },
             frame: "omit",
             baseline: "full",
         },
         marks: {
             bandFraction: 0.72,
-            strokeWeight: 2.2,
+            strokeWeight: 1.85,
             strokeCap: "round",
             strokeJoin: "round",
             interpolation: "linear",
-            fillOpacity: 0.24,
-            barOpacity: 0.9,
+            fillOpacity: 0.14,
+            barOpacity: 0.88,
             areaEdge: {
                 presence: "full",
-                width: 2.2,
+                width: 1.85,
             },
             connector: {
                 presence: "full",
-                weight: 1.6,
+                weight: 1.3,
             },
             tile: {
-                gap: 1,
+                gap: 2,
                 source: "surface",
             },
             point: {
                 presence: "omit",
                 fill: "solid",
-                size: 38,
+                size: 28,
             },
-            sizeRange: [16, 260],
+            sizeRange: [16, 220],
         },
         labels: {
             truncation: "never",
@@ -264,7 +292,7 @@ export function buildFlintTheme(palette: FlintPalette): ThemeSpec {
             show: "always",
             placement: ["top"],
             direction: "horizontal",
-            swatch: "square",
+            swatch: "auto",
             title: "whenAmbiguous",
             suppressWhenAxisNames: true,
         },
@@ -273,18 +301,21 @@ export function buildFlintTheme(palette: FlintPalette): ThemeSpec {
         },
         annotation: {
             axisTitles: "always",
+            axisTitlePlacement: "flatAboveAxis",
+            axisTitleGap: 10,
             unit: "never",
             numberFormat: {
                 precision: "auto",
             },
         },
         layout: {
-            density: "normal",
-            targetWidth: 560,
-            bandStepFit: 0.5,
+            density: "compact",
+            targetWidth: 600,
+            bandStepFit: 0.9,
             titleBlock: {
                 anchor: "start",
-                gap: "normal",
+                gap: "tight",
+                deckGap: "tight",
             },
         },
         interaction: {
@@ -304,4 +335,53 @@ export function buildFlintTheme(palette: FlintPalette): ThemeSpec {
             },
         },
     };
+}
+
+type SetOverlayOp = Extract<ChartUpdate["ops"][number], { op: "set-overlay" }>;
+
+function isSetOverlayOp(entry: ChartUpdate["ops"][number]): entry is SetOverlayOp {
+    return Reflect.get(entry, "op") === "set-overlay";
+}
+
+/**
+ * Applies the active blog palette to `set-overlay` updates so overlays never
+ * fall back to Vega-Lite's default `#4c78a8` steelblue.
+ */
+export function themeFlintUpdates(
+    updates: readonly ChartUpdate[] | undefined,
+    palette: FlintPalette,
+): ChartUpdate[] | undefined {
+    if (!updates || updates.length === 0) {
+        return undefined;
+    }
+    const refStroke = mixHex(palette.bg, palette.ink, palette.dark ? 0.46 : 0.42);
+    const pointFill = mixHex(palette.bg, palette.ink, palette.dark ? 0.88 : 0.84);
+    const textFill = palette.ink;
+
+    return updates.map((update) => ({
+        ...update,
+        ops: update.ops.map((entry) => {
+            if (!isSetOverlayOp(entry) || !entry.value) {
+                return entry;
+            }
+            const { value } = entry;
+            const nextStyle = { ...value.style };
+            if (value.mark === "rule" || value.mark === "line") {
+                nextStyle.stroke ??= refStroke;
+            } else if (value.mark === "point") {
+                nextStyle.fill ??= pointFill;
+                nextStyle.stroke ??= palette.bg;
+                nextStyle.strokeWidth ??= 1;
+            } else if (value.mark === "text") {
+                nextStyle.fill ??= textFill;
+            }
+            return {
+                ...entry,
+                value: {
+                    ...value,
+                    style: nextStyle,
+                },
+            };
+        }),
+    }));
 }

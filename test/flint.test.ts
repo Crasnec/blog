@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { validateChart } from "flint-chart/validate";
 import { assembleVegaLite } from "flint-chart/vegalite";
-import { templateFlintSpecs } from "#src/content/posts/build/_figures/flint-specs.ts";
+import {
+    kernelDensitySpec,
+    templateFlintSpecs,
+} from "#src/content/posts/build/_figures/flint-specs.ts";
 import { prepareFlintChart } from "#src/figures/flint/prepare.ts";
 import {
     autocorrelation,
@@ -14,7 +17,12 @@ import {
     normalQuantile,
     quantile,
 } from "#src/figures/flint/stats.ts";
-import { buildFlintTheme, DEFAULT_LIGHT_PALETTE, mixHex } from "#src/figures/flint/theme.ts";
+import {
+    buildFlintTheme,
+    DEFAULT_LIGHT_PALETTE,
+    mixHex,
+    themeFlintUpdates,
+} from "#src/figures/flint/theme.ts";
 import { isJsonObject, parseJson } from "#src/utils/json.ts";
 
 void test("all template Flint chart examples compile cleanly in light and dark modes", () => {
@@ -133,6 +141,12 @@ void test("Flint theme helper mixes sRGB hex colours and styles dark lollipop co
         typeof stemMark?.color === "string" && stemMark.color !== "#000000",
         `Dark lollipop stems must receive light connector ink, got ${JSON.stringify(stemMark?.color)}`,
     );
+
+    const themed = themeFlintUpdates(kernelDensitySpec.updates, DEFAULT_LIGHT_PALETTE);
+    const firstOp = themed?.[0]?.ops[0];
+    const overlayValue = firstOp && "value" in firstOp ? firstOp.value : null;
+    assert.ok(overlayValue && "mark" in overlayValue && overlayValue.style?.fill);
+    assert.notEqual(overlayValue.style.fill, "#4c78a8");
 });
 
 void test("statistical helpers compute exact KDE, ECDF, QQ, ACF, and Kaplan-Meier values", () => {

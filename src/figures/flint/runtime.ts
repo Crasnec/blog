@@ -9,7 +9,12 @@
  */
 import type { ChartAssemblyInput, ThemeSpec } from "flint-chart/core";
 import { mountChart, type InteractiveChartSurface } from "flint-chart/interactive/vegalite";
-import { buildFlintTheme, type FlintPalette } from "#src/figures/flint/theme.ts";
+import {
+    buildFlintTheme,
+    mixHex,
+    themeFlintUpdates,
+    type FlintPalette,
+} from "#src/figures/flint/theme.ts";
 import { isJsonObject, parseJson } from "#src/utils/json.ts";
 
 interface MountedFlint {
@@ -87,6 +92,81 @@ function currentThemeKey(palette: FlintPalette): string {
     return `${String(palette.dark)}|${palette.bg}|${palette.ink}|${palette.accent}`;
 }
 
+const ENGLISH_MONTHS: Record<string, string> = {
+    January: "1월",
+    February: "2월",
+    March: "3월",
+    April: "4월",
+    May: "5월",
+    June: "6월",
+    July: "7월",
+    August: "8월",
+    September: "9월",
+    October: "10월",
+    November: "11월",
+    December: "12월",
+};
+
+function relativeLuminance(hex: string): number {
+    const clean = hex.trim().replace(/^#/u, "");
+    if (clean.length !== 6) {
+        return 0;
+    }
+    const channel = (start: number) => {
+        const s = Number.parseInt(clean.slice(start, start + 2), 16) / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
+}
+
+function polishRenderedSvg(
+    host: HTMLElement,
+    chartType: string,
+    palette: FlintPalette,
+): void {
+    // 1. Vega-Lite falls back to #4c78a8 on degenerate marks (e.g. zero-IQR boxplots).
+    const fallbackInk = mixHex(palette.bg, palette.ink, palette.dark ? 0.86 : 0.82);
+    for (const el of host.querySelectorAll<SVGElement>('[stroke="#4c78a8"], [fill="#4c78a8"]')) {
+        if (el.getAttribute("stroke") === "#4c78a8") {
+            el.setAttribute("stroke", fallbackInk);
+        }
+        if (el.getAttribute("fill") === "#4c78a8") {
+            el.setAttribute("fill", fallbackInk);
+        }
+    }
+
+    // 2. Localize English d3-time-format month labels when the page is Korean.
+    if (document.documentElement.lang.toLowerCase().startsWith("ko")) {
+        for (const label of host.querySelectorAll<SVGTextElement>(".role-axis-label text")) {
+            const raw = label.textContent.trim();
+            const direct = ENGLISH_MONTHS[raw];
+            if (direct) {
+                label.textContent = direct;
+                continue;
+            }
+            const monthYear = /^([A-Z][a-z]+)\s+(\d{4})$/u.exec(raw);
+            const koMonth = monthYear?.[1] ? ENGLISH_MONTHS[monthYear[1]] : undefined;
+            if (koMonth && monthYear?.[2]) {
+                label.textContent = `${monthYear[2]} ${koMonth}`;
+            }
+        }
+    }
+
+    // 3. Ensure heatmap cell value labels maintain crisp contrast against dark sequential ramps.
+    if (palette.dark && chartType === "Heatmap") {
+        const rects = [...host.querySelectorAll<SVGElement>(".mark-rect.layer_0_marks path")];
+        const texts = [...host.querySelectorAll<SVGTextElement>(".mark-text.layer_1_marks text")];
+        if (rects.length > 0 && rects.length === texts.length) {
+            for (let i = 0; i < rects.length; i++) {
+                const fill = rects[i]?.getAttribute("fill") ?? "";
+                const hex = resolveColorHex(fill, palette.bg);
+                const lum = relativeLuminance(hex);
+                texts[i]?.setAttribute("fill", lum > 0.34 ? palette.bg : palette.ink);
+            }
+        }
+    }
+}
+
 function buildSizedInput(
     spec: ChartAssemblyInput,
     theme: ThemeSpec,
@@ -105,31 +185,16 @@ function buildSizedInput(
             ? Math.max(170, Math.round(baseH * 0.86))
             : baseH;
 
-    const colorEncoding = spec.chart_spec.encodings.color;
-    const encodings =
-        palette.dark &&
-        spec.chart_spec.chartType === "Heatmap" &&
-        colorEncoding &&
-        typeof colorEncoding === "object" &&
-        !Array.isArray(colorEncoding) &&
-        !colorEncoding.scheme
-            ? {
-                ...spec.chart_spec.encodings,
-                color: {
-                    ...colorEncoding,
-                    scheme: "inferno",
-                },
-            }
-            : spec.chart_spec.encodings;
+    const updates = themeFlintUpdates(spec.updates, palette);
 
     const input: ChartAssemblyInput = {
         ...spec,
         chart_spec: {
             ...spec.chart_spec,
-            encodings,
             baseSize: { width: targetWidth, height: targetHeight },
             canvasSize: { width, height: Math.max(targetHeight + 140, 420) },
         },
+        ...(updates ? { updates } : {}),
         theme_spec: spec.theme_spec ?? theme,
         options: {
             ...spec.options,
@@ -201,6 +266,8 @@ async function renderEntry(entry: MountedFlint, palette: FlintPalette): Promise<
         surface.destroy();
         return;
     }
+
+    polishRenderedSvg(host, entry.spec.chart_spec.chartType, palette);
     entry.root.classList.add("is-ready");
 }
 
