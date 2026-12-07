@@ -7,7 +7,11 @@
 import type { ChartAssemblyInput, ThemeSpec } from "flint-chart/core";
 import { validateChart } from "flint-chart/validate";
 import { assembleVegaLite } from "flint-chart/vegalite";
-import { buildFlintTheme, DEFAULT_LIGHT_PALETTE } from "#src/figures/flint/theme.ts";
+import {
+    buildFlintTheme,
+    DEFAULT_LIGHT_PALETTE,
+    themeFlintUpdates,
+} from "#src/figures/flint/theme.ts";
 import { t } from "#src/strings.ts";
 
 export interface FlintChartProps {
@@ -104,8 +108,10 @@ export function prepareFlintChart(
         },
     };
 
+    const themedUpdates = themeFlintUpdates(normalized.updates, DEFAULT_LIGHT_PALETTE);
     const themed: ChartAssemblyInput = {
         ...normalized,
+        ...(themedUpdates ? { updates: themedUpdates } : {}),
         theme_spec: spec.theme_spec ?? theme,
     };
 

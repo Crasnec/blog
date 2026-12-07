@@ -575,7 +575,6 @@ function buildFrequencyDotPlot(raw: DistributionRaw): ChartAssemblyInput {
         },
         chart_spec: {
             chartType: "Scatter Plot",
-            title: "관측값 1, 2, 2, 3, 5의 도수",
             encodings: {
                 x: { field: "value", title: "관측값" },
                 y: { field: "count", title: "도수" },
@@ -653,7 +652,6 @@ function buildHeatmapChart(raw: HeatmapRaw): ChartAssemblyInput {
         },
         chart_spec: {
             chartType: "Heatmap",
-            title: "수업 단위 분포 vs 학생 관측 분포",
             encodings: {
                 y: { field: "perspective", title: null },
                 x: { field: "size", title: "대표 수업 규모 (명)" },
@@ -814,6 +812,10 @@ function buildIntervalChart(
                 : {}),
         };
     });
+    // Place uncovered intervals first so they take categorical slot 0 (signal accent).
+    if (highlightCoverage) {
+        rows.sort((a, b) => Number(a.status === "모평균 포함") - Number(b.status === "모평균 포함"));
+    }
 
     const estimateRows = rows.map((row) => ({
         label: row.label,
@@ -975,42 +977,77 @@ function buildAcfChart(raw: AcfRaw): ChartAssemblyInput {
     };
 }
 
+function stepAfterSeries(
+    points: readonly { time: number; value: number }[],
+): { time: number; survival: number }[] {
+    const out: { time: number; survival: number }[] = [];
+    for (let i = 0; i < points.length; i++) {
+        const curr = points[i];
+        if (!curr) {
+            continue;
+        }
+        const prev = points[i - 1];
+        if (prev && curr.time !== prev.time) {
+            out.push({ time: curr.time, survival: roundValue(prev.value, 5) });
+        }
+        out.push({ time: curr.time, survival: roundValue(curr.value, 5) });
+    }
+    return out;
+}
+
 function buildKaplanMeierChart(raw: KaplanMeierRaw): ChartAssemblyInput {
     const group = raw.groups[0];
     if (!group) {
         throw new Error("Kaplan-Meier requires at least one survival group");
     }
     const steps = kaplanMeier(group.observations);
-    const rows: { time: number; survival: number; series: string }[] = [];
-    const censoredPoints: { time: number; survival: number }[] = [];
-    for (const step of steps) {
-        rows.push(
-            { time: step.time, survival: roundValue(step.survival, 5), series: "생존확률" },
-            { time: step.time, survival: roundValue(step.high, 5), series: "95% 상한" },
-            { time: step.time, survival: roundValue(step.low, 5), series: "95% 하한" },
-        );
-        if (step.censored > 0) {
-            censoredPoints.push({ time: step.time, survival: roundValue(step.survival, 5) });
-        }
-    }
+    const rows = steps.map((step) => ({
+        time: step.time,
+        survival: roundValue(step.survival, 5),
+    }));
+    const upperBand = stepAfterSeries(steps.map((step) => ({ time: step.time, value: step.high })));
+    const lowerBand = stepAfterSeries(steps.map((step) => ({ time: step.time, value: step.low })));
+    const censoredPoints = steps
+        .filter((step) => step.censored > 0)
+        .map((step) => ({ time: step.time, survival: roundValue(step.survival, 5) }));
 
-    const updates: ChartUpdate[] = [];
+    const ops: ChartUpdate["ops"][number][] = [
+        {
+            op: "set-overlay",
+            name: "ci-upper",
+            value: {
+                mark: "line",
+                role: "reference",
+                layer: "under",
+                data: { values: upperBand },
+                encodings: { x: { field: "time" }, y: { field: "survival" } },
+                style: { strokeDash: "dashed", strokeWidth: 1.25, opacity: 0.75 },
+            },
+        },
+        {
+            op: "set-overlay",
+            name: "ci-lower",
+            value: {
+                mark: "line",
+                role: "reference",
+                layer: "under",
+                data: { values: lowerBand },
+                encodings: { x: { field: "time" }, y: { field: "survival" } },
+                style: { strokeDash: "dashed", strokeWidth: 1.25, opacity: 0.75 },
+            },
+        },
+    ];
     if (censoredPoints.length > 0) {
-        updates.push({
-            id: "censored",
-            ops: [
-                {
-                    op: "set-overlay",
-                    name: "censored-marks",
-                    value: {
-                        mark: "point",
-                        role: "censored",
-                        data: { values: censoredPoints },
-                        encodings: { x: { field: "time" }, y: { field: "survival" } },
-                        style: { pointRadius: 5, opacity: 0.95 },
-                    },
-                },
-            ],
+        ops.push({
+            op: "set-overlay",
+            name: "censored-marks",
+            value: {
+                mark: "point",
+                role: "censored",
+                data: { values: censoredPoints },
+                encodings: { x: { field: "time" }, y: { field: "survival" } },
+                style: { pointRadius: 4.5, opacity: 0.95 },
+            },
         });
     }
 
@@ -1023,26 +1060,20 @@ function buildKaplanMeierChart(raw: KaplanMeierRaw): ChartAssemblyInput {
                 percentScale: "fraction",
                 intrinsicDomain: [0, 1],
             },
-            series: {
-                semanticType: "Category",
-                sortOrder: ["생존확률", "95% 상한", "95% 하한"],
-            },
         },
         field_display_names: {
             time: "경과 시간 (시간)",
             survival: "생존확률",
-            series: "곡선",
         },
         chart_spec: {
             chartType: "Line Chart",
             title: `${group.label} (n = ${String(group.observations.length)})`,
-            subtitle: "Kaplan–Meier 계단 곡선 · log-log Greenwood 95% 구간",
+            subtitle: "점선: log-log Greenwood 95% 신뢰구간",
             encodings: {
                 x: { field: "time", title: "경과 시간 (시간)" },
                 y: { field: "survival", title: "생존확률" },
-                color: { field: "series", title: null },
             },
-            baseSize: { width: 560, height: 295 },
+            baseSize: { width: 560, height: 285 },
             chartProperties: {
                 interpolate: "step-after",
                 includeZero_x: true,
@@ -1053,10 +1084,9 @@ function buildKaplanMeierChart(raw: KaplanMeierRaw): ChartAssemblyInput {
             interactions: [
                 { type: "inspect-index" },
                 { type: "brush-zoom", options: { axes: "x" } },
-                { type: "legend-toggle" },
             ],
         },
-        ...(updates.length > 0 ? { updates } : {}),
+        updates: [{ id: "kaplan-meier-guides", ops }],
     };
 }
 

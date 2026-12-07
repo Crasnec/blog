@@ -14,7 +14,12 @@ import {
     normalQuantile,
     quantile,
 } from "#src/figures/flint/stats.ts";
-import { buildFlintTheme, DEFAULT_LIGHT_PALETTE, mixHex } from "#src/figures/flint/theme.ts";
+import {
+    buildFlintTheme,
+    DEFAULT_LIGHT_PALETTE,
+    mixHex,
+    themeFlintUpdates,
+} from "#src/figures/flint/theme.ts";
 import { isJsonObject, parseJson } from "#src/utils/json.ts";
 
 void test("all 81 Think Stats charts compile cleanly through Flint Vega-Lite with zero warnings", () => {
@@ -125,6 +130,12 @@ void test("Flint theme helper mixes sRGB hex colours and adapts dark/light surfa
         typeof stemMark?.color === "string" && stemMark.color !== "#000000",
         `ACF dark stems must receive light connector ink, got ${JSON.stringify(stemMark?.color)}`,
     );
+
+    const themed = themeFlintUpdates(chart("bandwidth").updates, DEFAULT_LIGHT_PALETTE);
+    const firstOp = themed?.[0]?.ops[0];
+    const overlayValue = firstOp && "value" in firstOp ? firstOp.value : null;
+    assert.ok(overlayValue && "mark" in overlayValue && overlayValue.style?.fill);
+    assert.notEqual(overlayValue.style.fill, "#4c78a8");
 });
 
 void test("statistical helpers retain exact Think Stats conventions", () => {

@@ -360,19 +360,6 @@
     height: auto;
 }
 
-.flint-caption-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    min-width: 0;
-}
-
-.flint-hint {
-    font-size: var(--step--2);
-    color: var(--ink-faint);
-    letter-spacing: 0;
-}
-
 .flint-reset {
     flex: none;
     margin-left: auto;
