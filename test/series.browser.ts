@@ -197,6 +197,17 @@ void test("series contents work by keyboard without JavaScript and fit narrow sc
                         await staticPage.locator(".series-contents details").getAttribute("open"),
                         "",
                     );
+                    const widths = await staticPage.evaluate(() => ({
+                        series:
+                            document
+                                .querySelector(".series-contents")
+                                ?.getBoundingClientRect().width ?? 0,
+                        prose: document.querySelector(".prose")?.getBoundingClientRect().width ?? 0,
+                    }));
+                    assert.ok(
+                        widths.prose > 0 && Math.abs(widths.series - widths.prose) <= 1,
+                        `series-contents (${String(widths.series)}px) should match prose (${String(widths.prose)}px) at ${String(width)}px`,
+                    );
                 }
                 assert.ok(
                     await staticPage.evaluate(
